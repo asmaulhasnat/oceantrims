@@ -5,7 +5,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-ARG NEXT_PUBLIC_BASE_PATH=/oceantrims
+ARG NEXT_PUBLIC_BASE_PATH=/oceanstrims
 ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
 
 COPY package.json package-lock.json ./
@@ -24,7 +24,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends openssl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-ARG NEXT_PUBLIC_BASE_PATH=/oceantrims
+ARG NEXT_PUBLIC_BASE_PATH=/oceanstrims
 ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

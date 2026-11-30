@@ -50,7 +50,7 @@ before(async () => {
   const listener = net.createServer();
   const port = await new Promise(resolve => listener.listen(0, '127.0.0.1', () => { const port = listener.address().port; listener.close(() => resolve(port)); }));
   base = `http://127.0.0.1:${port}/api`;
-  server = spawn(process.execPath, ['dist/main.js'], { env: { ...process.env, DATABASE_URL: url.toString(), PORT: String(port), NODE_ENV: 'test', APP_ORIGIN: origin, NEXT_PUBLIC_BASE_PATH: '/oceantrims' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  server = spawn(process.execPath, ['dist/main.js'], { env: { ...process.env, DATABASE_URL: url.toString(), PORT: String(port), NODE_ENV: 'test', APP_ORIGIN: origin, NEXT_PUBLIC_BASE_PATH: '/oceanstrims' }, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', data => { output += data; }); server.stderr.on('data', data => { output += data; });
   let ready = false;
   for (let i = 0; i < 80; i++) { try { ready = (await request('health')).status === 200; if (ready) break; } catch {} await new Promise(resolve => setTimeout(resolve, 100)); }
@@ -171,7 +171,7 @@ test('subpath deployment supports database health, scoped login and persisted in
   assert.equal((await request('health')).status, 200);
   const signedIn = await request('auth/login', { method: 'POST', body: { email: 'super@example.test', password: 'test-password-123' } });
   assert.equal(signedIn.status, 200);
-  assert.match(signedIn.cookie, /Path=\/oceantrims(?:;|$)/);
+  assert.match(signedIn.cookie, /Path=\/oceanstrims(?:;|$)/);
   const inquiry = await request('inquiries', { method: 'POST', body: { name: 'Deployment Test', email: 'visitor@example.test', message: 'Please send details about your apparel accessories.' } });
   assert.equal(inquiry.status, 201, JSON.stringify(inquiry.body));
   assert.equal(inquiry.body.ok, true);
@@ -188,6 +188,3 @@ test('expired sessions fail closed and repeated login attempts are rate limited'
   for (let i = 0; i < 11; i++) { result = await request('auth/login', { method: 'POST', body: { email: 'missing@example.test', password: 'wrong' } }); if (result.status === 429) break; }
   assert.equal(result.status, 429);
 });
-
-
-

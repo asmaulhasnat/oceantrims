@@ -149,6 +149,63 @@ npm run start -w @ocean-trims/web
 
 Processes bind to loopback for the local setup; configure the listen host when deploying in containers. The current rate limiter is in memory and sees the API peer (the Next.js proxy). A deployment with multiple API instances should use shared rate-limit storage and a configured trusted proxy chain. Product images are linked by URL; object storage, file uploads, and email delivery are not configured.
 
+## Docker deployment
+
+The root `Dockerfile` builds the complete workspace. One container runs the Next.js
+website on `0.0.0.0:3000` and the NestJS API internally on `127.0.0.1:3001`.
+Database migrations run before either server starts; a migration failure stops startup.
+If either server exits, the container stops so the deployment platform can restart it.
+
+For a deployment platform using the Dockerfile build pack, configure:
+
+| Setting | Value |
+| --- | --- |
+| Repository | `https://github.com/ilhaansiddique-coder/oceantrims.git` |
+| Base/build directory | `/` (repository root) |
+| Dockerfile location | `/Dockerfile` |
+| Application port | `3000` |
+| Website domain | `https://oceantrims.com` |
+| HTTP health check | `/api/health` on port `3000` |
+
+Set these **runtime** environment variables in the deployment platform:
+
+```dotenv
+DATABASE_URL=postgresql://USER:URL_ENCODED_PASSWORD@DATABASE_HOST:5432/oceantrims?schema=public
+APP_ORIGIN=https://oceantrims.com
+```
+
+Use the database hostname reachable from the application container. `localhost`
+and `127.0.0.1` refer to the application container itself, not a separate PostgreSQL
+service. The existing `compose.yaml` provides a local database only; provision a
+PostgreSQL service on your deployment platform separately. No database credentials
+are needed for the image build, and local environment files are excluded from it.
+`NODE_ENV`, the internal `API_URL`, and the default website port are set by the image.
+
+Commit and push the Dockerfile, `.dockerignore`, and production startup script to
+the branch selected by your deployment platform, then redeploy. A server that
+still reports a missing Dockerfile is using a different branch, commit, or build directory.
+
+After the first successful deployment, create the first super admin from the
+container terminal at `/app`: temporarily set `ADMIN_EMAIL`, `ADMIN_NAME`, and
+`ADMIN_PASSWORD`, run `npm run admin:create`, and remove `ADMIN_PASSWORD` afterward.
+Run `npm run db:seed` there only if you want the optional sample products.
+
+Uploaded files are stored under `/app/apps/web/public/images/products` and
+`/app/apps/web/public/images/site`. Configure persistent storage for these paths
+to retain uploads across deployments. If your platform mounts empty storage over
+an existing directory, copy the bundled product illustrations into it before use.
+Ensure the mounted directories are writable by the container's `node` user (UID 1000).
+
+For a local Docker smoke check with production environment variables in a file:
+
+```powershell
+docker build -t oceantrims .
+docker run --rm --env-file .env.production -p 3000:3000 oceantrims
+```
+
+Keep `.env.production` out of Git. Configure an HTTPS reverse proxy in front of
+port 3000; secure production session cookies require HTTPS in the browser.
+
 ## Structure
 
 ```text

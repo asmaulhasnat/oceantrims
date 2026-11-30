@@ -1,0 +1,12 @@
+.git
+.cache
+**/node_modules
+**/.next
+**/dist
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+**/*.log
+.aws
+.codex
+.agents

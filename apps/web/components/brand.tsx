@@ -1,3 +1,4 @@
+import { publicPath } from '../lib/public-path';
 import Image from 'next/image';
 
 export function Brand({
@@ -15,7 +16,7 @@ export function Brand({
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={logoUrl}
+        src={publicPath(logoUrl)}
         alt={name || 'Ocean Trims'}
         className={`block w-auto object-contain ${compact ? 'h-10' : 'h-14 sm:h-16'}`}
       />
@@ -24,7 +25,7 @@ export function Brand({
   return (
     <span className={`inline-flex max-w-full items-center justify-center ${compact ? 'gap-2.5' : 'gap-3.5 sm:gap-5'}`}>
       <Image
-        src="/assets/oceantrims-symbol.png"
+        src={publicPath("/assets/oceantrims-symbol.png")}
         width={526}
         height={479}
         alt=""
@@ -33,7 +34,7 @@ export function Brand({
         className={`block shrink-0 object-contain brightness-[1.04] contrast-[1.05] mix-blend-multiply ${compact ? 'h-10 w-auto' : 'h-14 w-auto sm:h-19'}`}
       />
       <Image
-        src="/assets/oceantrims-wordmark.png"
+        src={publicPath("/assets/oceantrims-wordmark.png")}
         width={1080}
         height={181}
         alt="Ocean Trims — Apparel & Textile Accessories"

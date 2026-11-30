@@ -1,4 +1,6 @@
 'use client';
+import { publicPath } from '../lib/public-path';
+
 
 import { useState } from 'react';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
@@ -43,7 +45,7 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
     setError('');
     setBusy(true);
     try {
-      const res = await fetch('/api/inquiries', {
+      const res = await fetch(publicPath('/api/inquiries'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

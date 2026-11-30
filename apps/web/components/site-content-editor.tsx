@@ -1,4 +1,6 @@
 'use client';
+import { publicPath } from '../lib/public-path';
+
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -67,7 +69,7 @@ export function SiteContentEditor({ initialContent }: { initialContent: SiteCont
       const form = new FormData();
       form.append('file', file);
       form.append('folder', 'site');
-      const res = await fetch('/api/upload', { method: 'POST', body: form });
+      const res = await fetch(publicPath('/api/upload'), { method: 'POST', body: form });
       const data = (await res.json()) as { imageUrl?: string; message?: string };
       if (!res.ok || !data.imageUrl) throw new Error(data.message || 'Image upload failed');
       onUrl(data.imageUrl);
@@ -364,7 +366,7 @@ export function SiteContentEditor({ initialContent }: { initialContent: SiteCont
                   <div className="flex items-center gap-3">
                     {card.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={card.image} alt={card.title} className="size-12 shrink-0 rounded-sm border border-line bg-white object-contain p-1" />
+                      <img src={publicPath(card.image)} alt={card.title} className="size-12 shrink-0 rounded-sm border border-line bg-white object-contain p-1" />
                     ) : null}
                     <Input
                       value={card.image}
@@ -682,7 +684,7 @@ export function SiteContentEditor({ initialContent }: { initialContent: SiteCont
             <div className="flex items-center gap-3">
               {content.brand.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={content.brand.logoUrl} alt="Brand logo" className="h-12 w-auto rounded-sm border border-line bg-canvas p-1" />
+                <img src={publicPath(content.brand.logoUrl)} alt="Brand logo" className="h-12 w-auto rounded-sm border border-line bg-canvas p-1" />
               ) : null}
               <Input
                 value={content.brand.logoUrl}

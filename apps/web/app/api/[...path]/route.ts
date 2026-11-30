@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
-  if (!['auth', 'admin', 'products'].includes(path[0]) || path.some(part => !/^[a-zA-Z0-9-]+$/.test(part))) return NextResponse.json({ message: 'Not found' }, { status: 404 });
+  if (!['auth', 'admin', 'products', 'inquiries', 'site-content', 'health'].includes(path[0]) || path.some(part => !/^[a-zA-Z0-9-]+$/.test(part))) return NextResponse.json({ message: 'Not found' }, { status: 404 });
   const headers = new Headers();
   for (const name of ['content-type', 'origin']) {
     const value = request.headers.get(name);

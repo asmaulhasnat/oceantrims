@@ -50,7 +50,7 @@ before(async () => {
   const listener = net.createServer();
   const port = await new Promise(resolve => listener.listen(0, '127.0.0.1', () => { const port = listener.address().port; listener.close(() => resolve(port)); }));
   base = `http://127.0.0.1:${port}/api`;
-  server = spawn(process.execPath, ['dist/main.js'], { env: { ...process.env, DATABASE_URL: url.toString(), PORT: String(port), NODE_ENV: 'test', APP_ORIGIN: origin }, stdio: ['ignore', 'pipe', 'pipe'] });
+  server = spawn(process.execPath, ['dist/main.js'], { env: { ...process.env, DATABASE_URL: url.toString(), PORT: String(port), NODE_ENV: 'test', APP_ORIGIN: origin, NEXT_PUBLIC_BASE_PATH: '/oceantrims' }, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stdout.on('data', data => { output += data; }); server.stderr.on('data', data => { output += data; });
   let ready = false;
   for (let i = 0; i < 80; i++) { try { ready = (await request('health')).status === 200; if (ready) break; } catch {} await new Promise(resolve => setTimeout(resolve, 100)); }
@@ -167,6 +167,19 @@ test('changing passwords invalidates all existing sessions and logout revokes th
   assert.equal((await request('auth/me', { cookie: newCookie })).status, 401);
 });
 
+test('subpath deployment supports database health, scoped login and persisted inquiries', async () => {
+  assert.equal((await request('health')).status, 200);
+  const signedIn = await request('auth/login', { method: 'POST', body: { email: 'super@example.test', password: 'test-password-123' } });
+  assert.equal(signedIn.status, 200);
+  assert.match(signedIn.cookie, /Path=\/oceantrims(?:;|$)/);
+  const inquiry = await request('inquiries', { method: 'POST', body: { name: 'Deployment Test', email: 'visitor@example.test', message: 'Please send details about your apparel accessories.' } });
+  assert.equal(inquiry.status, 201, JSON.stringify(inquiry.body));
+  assert.equal(inquiry.body.ok, true);
+  assert.ok(await prisma.contactInquiry.findUnique({ where: { id: inquiry.body.id } }));
+  assert.equal(await prisma.siteSetting.count(), 0);
+
+ });
+
 test('expired sessions fail closed and repeated login attempts are rate limited', async () => {
   const superUser = await prisma.user.findUnique({ where: { email: 'super@example.test' } });
   await prisma.session.updateMany({ where: { userId: superUser.id }, data: { expiresAt: new Date(0) } });
@@ -175,3 +188,6 @@ test('expired sessions fail closed and repeated login attempts are rate limited'
   for (let i = 0; i < 11; i++) { result = await request('auth/login', { method: 'POST', body: { email: 'missing@example.test', password: 'wrong' } }); if (result.status === 429) break; }
   assert.equal(result.status, 429);
 });
+
+
+

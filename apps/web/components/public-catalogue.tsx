@@ -1,4 +1,6 @@
 'use client';
+import { publicPath } from '../lib/public-path';
+
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, Copy, Mail, Package, Search, X } from 'lucide-react';
@@ -167,7 +169,7 @@ export function PublicCatalogue({
                     {product.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={product.imageUrl}
+                        src={publicPath(product.imageUrl)}
                         alt={product.name}
                         loading="lazy"
                         className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
@@ -225,7 +227,7 @@ export function PublicCatalogue({
               {selected.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={selected.imageUrl}
+                  src={publicPath(selected.imageUrl)}
                   alt={selected.name}
                   className="max-h-80 w-full object-contain mix-blend-multiply"
                   referrerPolicy="no-referrer"

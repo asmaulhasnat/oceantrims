@@ -1,4 +1,6 @@
 'use client';
+import { publicPath } from '../lib/public-path';
+
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -201,7 +203,7 @@ export function ProductLibrary({
     try {
       const form = new FormData();
       form.append('file', file);
-      const response = await fetch('/api/upload', { method: 'POST', body: form });
+      const response = await fetch(publicPath('/api/upload'), { method: 'POST', body: form });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Image upload failed');
       setDraft((current) => ({ ...current, imageUrl: data.imageUrl }));
@@ -355,7 +357,7 @@ export function ProductLibrary({
                       <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden bg-sage">
                         {product.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={product.imageUrl} alt="" loading="lazy" className="size-full object-cover" referrerPolicy="no-referrer" />
+                          <img src={publicPath(product.imageUrl)} alt="" loading="lazy" className="size-full object-cover" referrerPolicy="no-referrer" />
                         ) : (
                           <Package size={19} strokeWidth={1.2} className="text-ink/50" />
                         )}
@@ -648,7 +650,7 @@ export function ProductLibrary({
                   <div className="flex items-center justify-between gap-3 border border-line bg-white p-2">
                     <div className="flex min-w-0 items-center gap-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={draft.imageUrl} alt="Product preview" className="size-14 rounded-sm bg-sage object-cover" />
+                      <img src={publicPath(draft.imageUrl)} alt="Product preview" className="size-14 rounded-sm bg-sage object-cover" />
                       <span className="truncate text-[11px] text-muted">{draft.imageUrl}</span>
                     </div>
                     <button

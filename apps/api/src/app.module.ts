@@ -11,8 +11,12 @@ import { SiteContentController } from './site-content.controller';
 
 @Controller('health')
 class HealthController {
+  constructor(private readonly prisma: PrismaService) {}
   @Public() @Get()
-  getHealth() { return { status: 'ok', service: 'ocean-trims-api' }; }
+  async getHealth() {
+    await this.prisma.$queryRaw`SELECT 1`;
+    return { status: 'ok', service: 'ocean-trims-api' };
+  }
 }
 
 @Module({

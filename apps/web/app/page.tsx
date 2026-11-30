@@ -1,3 +1,4 @@
+import { publicPath } from '../lib/public-path';
 import Link from 'next/link';
 import { Award, CheckCircle2, Globe2, Layers, ShieldCheck, Sparkles } from 'lucide-react';
 import { PublicHeader } from '../components/public-header';
@@ -130,7 +131,7 @@ export default async function HomePage() {
                     <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl bg-[#F8F7F4] p-4">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={card.image}
+                        src={publicPath(card.image)}
                         alt={card.title}
                         className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
                       />

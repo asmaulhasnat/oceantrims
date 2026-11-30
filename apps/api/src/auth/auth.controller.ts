@@ -5,7 +5,7 @@ import { AuthService, SESSION_DURATION } from './auth.service';
 import { AuthRequest, Public, SESSION_COOKIE } from './auth.guard';
 import { ChangePasswordDto, ForgotPasswordDto, LoginDto, ResetPasswordDto, UpdateProfileDto } from './auth.dto';
 
-const cookieOptions = () => ({ httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/' });
+const cookieOptions = () => ({ httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: process.env.NEXT_PUBLIC_BASE_PATH || '/' });
 
 @Controller('auth')
 export class AuthController {
@@ -46,7 +46,7 @@ export class AuthController {
     const response: { message: string; resetUrl?: string } = {
       message: 'If an active account matches that email, a password reset link is ready.',
     };
-    const exposeResetLink = process.env.NODE_ENV !== 'production' || !process.env.SMTP_HOST;
+    const exposeResetLink = process.env.NODE_ENV !== 'production';
     if (exposeResetLink && resetToken) {
       response.resetUrl = `/reset-password?token=${resetToken}`;
     }

@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #0f172a;
+  --color-canvas: #ffffff;
+  --color-sage: #f5f3ef;
+  --color-line: #e2e8f0;
+  --color-muted: #475569;
+  --color-accent: #c5892f;
+  --color-brand-teal: #b4771f;
+  --color-brand-orange: #ed7c19;
+  --color-brand-purple: #793daa;
+  --color-brand-red: #ed2526;
+  --color-brand-green: #219448;
+  --color-charcoal: #0f172a;
+  --font-sans: 'DM Sans', Arial, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  body { @apply bg-canvas text-ink font-sans antialiased; }
+  button, a, input, select, textarea { @apply outline-offset-4; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  button:disabled { @apply cursor-wait opacity-50; }
+  input, select, textarea { @apply min-w-0; }
+  ::selection { @apply bg-accent/30; }
+  :focus-visible { outline: 2px solid #b4771f; }
+}

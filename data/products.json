@@ -1,0 +1,372 @@
+[
+  {
+    "slug": "metal-brass-quality-button",
+    "name": "Metal Brass Quality Button",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "BUTTON",
+    "productType": "BRASS",
+    "material": "Solid brass · electroplated finish",
+    "description": "Precision-stamped solid brass garment button engineered for denim, workwear, and heavy outerwear with durable corrosion-resistant plating.",
+    "imageUrl": "/images/products/metal-brass-quality-button.jpg"
+  },
+  {
+    "slug": "metal-jeans-button",
+    "name": "Metal Jeans Button",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "BUTTON",
+    "productType": "JEANS",
+    "material": "Brass · tack-back construction",
+    "description": "Classic shank-style metal jeans button with high pull-strength tack assembly for denim waistbands and jackets.",
+    "imageUrl": "/images/products/metal-jeans-button.jpg"
+  },
+  {
+    "slug": "metal-eye-hole-jeans-button",
+    "name": "Metal Eye Hole Jeans Button",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "BUTTON",
+    "productType": "EYEHOLE",
+    "material": "Brass · donut/eye-hole profile",
+    "description": "Open-center eye-hole metal jeans button offering a rugged, vintage denim aesthetic with reinforced post attachment.",
+    "imageUrl": "/images/products/metal-eye-hole-jeans-button.jpg"
+  },
+  {
+    "slug": "metal-snap-button",
+    "name": "Metal Snap Button (Spring Type)",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "SNAP",
+    "productType": "SPRING",
+    "material": "Brass · S-spring socket",
+    "description": "Four-part S-spring metal snap fastener delivering smooth, reliable snap action for jackets, shirts, and leather goods.",
+    "imageUrl": "/images/products/metal-snap-button.jpg"
+  },
+  {
+    "slug": "metal-snap-buttonringtype",
+    "name": "Metal Snap Button (Ring Type)",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "SNAP",
+    "productType": "RING",
+    "material": "Brass · ring-spring socket",
+    "description": "Heavy-duty ring-spring snap fastener designed for high-stress closures on outerwear, uniforms, and workwear.",
+    "imageUrl": "/images/products/metal-snap-buttonringtype.jpg"
+  },
+  {
+    "slug": "metal-ring-prong",
+    "name": "Metal Ring Prong Snap Button",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "SNAP",
+    "productType": "PRONG",
+    "material": "Brass · open ring prong",
+    "description": "Five-claw open-ring prong snap fastener ideal for lightweight knitwear, infant apparel, and casual shirts.",
+    "imageUrl": "/images/products/metal-ring-prong.jpg"
+  },
+  {
+    "slug": "metal-cap-prongsnapbutton",
+    "name": "Metal Cap Prong Snap Button",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "SNAP",
+    "productType": "CAPPRONG",
+    "material": "Brass · closed cap prong",
+    "description": "Prong-attached snap fastener with a smooth closed outer cap for a clean, finished appearance on garments.",
+    "imageUrl": "/images/products/metal-cap-prongsnapbutton.jpg"
+  },
+  {
+    "slug": "metal-captype-rivets",
+    "name": "Metal Cap Type Rivets",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "RIVET",
+    "productType": "CAP",
+    "material": "Brass / copper · double-cap",
+    "description": "Smooth cap-type metal rivets for reinforcing denim pocket corners, stress points, and leatherwork.",
+    "imageUrl": "/images/products/metal-captype-rivets.jpg"
+  },
+  {
+    "slug": "metal-nipple-uprevets",
+    "name": "Metal Nipple Up Rivets",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "RIVET",
+    "productType": "NIPPLEUP",
+    "material": "Brass · burr-style nipple up",
+    "description": "Traditional raised-post nipple-up denim rivets engineered for authentic jeans pocket reinforcement.",
+    "imageUrl": "/images/products/metal-nipple-uprevets.jpg"
+  },
+  {
+    "slug": "metal-nipple-down-revets",
+    "name": "Metal Nipple Down Rivets",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "RIVET",
+    "productType": "NIPPLEDN",
+    "material": "Brass · recessed nipple down",
+    "description": "Flush-profile nipple-down rivets providing strong mechanical hold with a low-profile interior finish.",
+    "imageUrl": "/images/products/metal-nipple-down-revets.jpg"
+  },
+  {
+    "slug": "metal-eyelet",
+    "name": "Metal Eyelet",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "EYELET",
+    "productType": "BRASS",
+    "material": "Brass · rust-resistant plating",
+    "description": "Precision-formed metal eyelets and washers for drawcord openings, footwear, bags, and garment ventilation.",
+    "imageUrl": "/images/products/metal-eyelet.jpg"
+  },
+  {
+    "slug": "metal-hook-eyebutton",
+    "name": "Metal Hook & Eye Button",
+    "category": "Brass Buttons & Fasteners",
+    "kind": "HOOK",
+    "productType": "HOOKEYE",
+    "material": "Brass · trouser closure",
+    "description": "Concealed metal hook-and-bar trouser closure engineered for tailored pants, skirts, and formal waistbands.",
+    "imageUrl": "/images/products/metal-hook-eyebutton.jpg"
+  },
+  {
+    "slug": "metal-four-hole-alloy-button",
+    "name": "Metal Four-Hole Alloy Button",
+    "category": "Metal Alloy Hardware",
+    "kind": "BUTTON",
+    "productType": "FOURHOLE",
+    "material": "Zinc alloy · custom finish",
+    "description": "Die-cast four-hole zinc alloy sew-on button combining crisp edge definition with weighty, premium handfeel.",
+    "imageUrl": "/images/products/metal-four-hole-alloy-button.jpg"
+  },
+  {
+    "slug": "metal-alloy-jeans-button",
+    "name": "Metal Alloy Jeans Button",
+    "category": "Metal Alloy Hardware",
+    "kind": "BUTTON",
+    "productType": "ALLOYJNS",
+    "material": "Zinc alloy · embossed face",
+    "description": "Custom-cast zinc alloy jeans button supporting intricate raised or recessed logo detailing for denim collections.",
+    "imageUrl": "/images/products/metal-alloy-jeans-button.jpg"
+  },
+  {
+    "slug": "metal-alloy-snap-button-spring-type",
+    "name": "Metal Alloy Snap Button (Spring Type)",
+    "category": "Metal Alloy Hardware",
+    "kind": "SNAP",
+    "productType": "ALLOYSNP",
+    "material": "Zinc alloy cap · brass socket",
+    "description": "Decorative zinc alloy cap paired with a durable spring-type snap mechanism for fashion outerwear and jackets.",
+    "imageUrl": "/images/products/metal-alloy-snap-button-spring-type.jpg"
+  },
+  {
+    "slug": "metal-alloy-revets",
+    "name": "Metal Alloy Rivets",
+    "category": "Metal Alloy Hardware",
+    "kind": "RIVET",
+    "productType": "ALLOY",
+    "material": "Zinc alloy · plated finish",
+    "description": "Custom-molded zinc alloy rivets with crisp surface branding for denim pockets, bags, and outerwear trim.",
+    "imageUrl": "/images/products/metal-alloy-revets.jpg"
+  },
+  {
+    "slug": "metal-alloy-sewing-button",
+    "name": "Metal Alloy Sewing Button",
+    "category": "Metal Alloy Hardware",
+    "kind": "BUTTON",
+    "productType": "SEWING",
+    "material": "Zinc alloy · shank / sew-through",
+    "description": "Versatile die-cast alloy sewing button suited to coats, blazers, knitwear, and tailored outerwear.",
+    "imageUrl": "/images/products/metal-alloy-sewing-button.jpg"
+  },
+  {
+    "slug": "metal-alloy-patch-badge",
+    "name": "Metal Alloy Patch & Badge",
+    "category": "Metal Alloy Hardware",
+    "kind": "LABEL",
+    "productType": "BADGE",
+    "material": "Zinc alloy · custom logo plate",
+    "description": "Precision-cast metal alloy brand patch and badge for garments, handbags, headwear, and luggage.",
+    "imageUrl": "/images/products/metal-alloy-patch-badge.jpg"
+  },
+  {
+    "slug": "metal-alloy-stopper",
+    "name": "Metal Alloy Stopper",
+    "category": "Metal Alloy Hardware",
+    "kind": "OTHER",
+    "productType": "STOPPER",
+    "material": "Zinc alloy · spring cord lock",
+    "description": "Heavy-duty metal alloy cord lock and drawcord stopper for hoodies, parkas, activewear, and backpacks.",
+    "imageUrl": "/images/products/metal-alloy-stopper.jpg"
+  },
+  {
+    "slug": "metal-alloy-buckle",
+    "name": "Metal Alloy Buckle",
+    "category": "Metal Alloy Hardware",
+    "kind": "BUCKLE",
+    "productType": "ALLOY",
+    "material": "Zinc alloy · electroplated",
+    "description": "Sturdy die-cast metal alloy buckle engineered for belts, trench coat straps, bags, and technical apparel.",
+    "imageUrl": "/images/products/metal-alloy-buckle.jpg"
+  },
+  {
+    "slug": "metal-alloy-d-ring",
+    "name": "Metal Alloy D-Ring",
+    "category": "Metal Alloy Hardware",
+    "kind": "BUCKLE",
+    "productType": "DRING",
+    "material": "Zinc alloy · welded/cast loop",
+    "description": "Smooth-finished metal alloy D-ring hardware for strap attachments, utility pockets, bags, and outerwear.",
+    "imageUrl": "/images/products/metal-alloy-d-ring.jpg"
+  },
+  {
+    "slug": "metal-alloy-suspender",
+    "name": "Metal Alloy Suspender Clip",
+    "category": "Metal Alloy Hardware",
+    "kind": "BUCKLE",
+    "productType": "SUSPEND",
+    "material": "Zinc alloy · dungaree hardware",
+    "description": "Classic bib-overall and suspender buckle hardware for denim dungarees, workwear, and fashion straps.",
+    "imageUrl": "/images/products/metal-alloy-suspender.jpg"
+  },
+  {
+    "slug": "metal-alloy-adjuster-buckle",
+    "name": "Metal Alloy Adjuster Buckle",
+    "category": "Metal Alloy Hardware",
+    "kind": "BUCKLE",
+    "productType": "ADJUSTER",
+    "material": "Zinc alloy · tri-glide slider",
+    "description": "Precision-cast strap adjuster and tri-glide slider buckle for adjustable garment straps, bags, and bibs.",
+    "imageUrl": "/images/products/metal-alloy-adjuster-buckle.jpg"
+  },
+  {
+    "slug": "metal-alloy-puller",
+    "name": "Metal Alloy Puller",
+    "category": "Metal Alloy Hardware",
+    "kind": "ZIPPER",
+    "productType": "PULLER",
+    "material": "Zinc alloy · custom tab",
+    "description": "Custom-molded zinc alloy zipper puller tab offering ergonomic grip and brand customization for all zipper gauges.",
+    "imageUrl": "/images/products/metal-alloy-puller.jpg"
+  },
+  {
+    "slug": "metalzipper",
+    "name": "Metal Zipper #3 C/E Y-Teeth",
+    "category": "Metal Zippers",
+    "kind": "ZIPPER",
+    "productType": "M3CEY",
+    "material": "Brass Y-teeth · cotton/poly tape",
+    "description": "Fine #3 closed-end metal zipper with Y-shaped teeth for smooth gliding on trousers, skirts, and light jackets.",
+    "imageUrl": "/images/products/metalzipper.jpg"
+  },
+  {
+    "slug": "metalzipper-03",
+    "name": "Metal Zipper #4 C/E Regular",
+    "category": "Metal Zippers",
+    "kind": "ZIPPER",
+    "productType": "M4CER",
+    "material": "Brass teeth · heavy cotton tape",
+    "description": "Standard #4 closed-end metal zipper ideal for denim jeans fly closures, work pants, and casualwear.",
+    "imageUrl": "/images/products/metalzipper-03.jpg"
+  },
+  {
+    "slug": "metalzipper-04",
+    "name": "Metal Zipper #5 Special Puller",
+    "category": "Metal Zippers",
+    "kind": "ZIPPER",
+    "productType": "M5SPEC",
+    "material": "Brass teeth · custom alloy puller",
+    "description": "Heavy-gauge #5 metal zipper fitted with a custom-designed decorative puller for outerwear and leather bags.",
+    "imageUrl": "/images/products/metalzipper-04.jpg"
+  },
+  {
+    "slug": "metalzipper-05",
+    "name": "Metal Zipper #5 C/E Regular",
+    "category": "Metal Zippers",
+    "kind": "ZIPPER",
+    "productType": "M5CER",
+    "material": "Brass teeth · reinforced tape",
+    "description": "Classic #5 closed-end metal zipper built for durability on denim pockets, bags, and heavy garments.",
+    "imageUrl": "/images/products/metalzipper-05.jpg"
+  },
+  {
+    "slug": "metalzipper-06",
+    "name": "Metal Zipper #4.5 YG",
+    "category": "Metal Zippers",
+    "kind": "ZIPPER",
+    "productType": "M45YG",
+    "material": "Golden brass YG teeth · poly/cotton tape",
+    "description": "Mid-weight #4.5 YG golden brass zipper engineered specifically for stone-washed and enzyme-washed denim.",
+    "imageUrl": "/images/products/metalzipper-06.jpg"
+  },
+  {
+    "slug": "metalzipper-07",
+    "name": "Metal Zipper #4 YG",
+    "category": "Metal Zippers",
+    "kind": "ZIPPER",
+    "productType": "M4YG",
+    "material": "Golden brass YG teeth · cotton tape",
+    "description": "Reliable #4 YG golden brass zipper providing smooth operation and high tensile strength for denim flys.",
+    "imageUrl": "/images/products/metalzipper-07.jpg"
+  },
+  {
+    "slug": "metalzipper-08",
+    "name": "Metal Zipper #5 YG",
+    "category": "Metal Zippers",
+    "kind": "ZIPPER",
+    "productType": "M5YG",
+    "material": "Golden brass YG teeth · heavy tape",
+    "description": "Bold #5 YG golden brass zipper for denim jackets, utility outerwear, and structured bags.",
+    "imageUrl": "/images/products/metalzipper-08.jpg"
+  },
+  {
+    "slug": "metalzipper-09",
+    "name": "Metal Zipper #5 Open-End One-Way",
+    "category": "Metal Zippers",
+    "kind": "ZIPPER",
+    "productType": "M5OE1W",
+    "material": "Brass teeth · separating box & pin",
+    "description": "Separating #5 one-way open-end metal zipper for bomber jackets, denim coats, and heavy outerwear.",
+    "imageUrl": "/images/products/metalzipper-09.jpg"
+  },
+  {
+    "slug": "metal-zipper-5-open-end-two-way",
+    "name": "Metal Zipper #5 Open-End Two-Way",
+    "category": "Metal Zippers",
+    "kind": "ZIPPER",
+    "productType": "M5OE2W",
+    "material": "Brass teeth · dual-slider separating",
+    "description": "Heavy-duty #5 two-way separating metal zipper allowing top and bottom opening on parkas and long coats.",
+    "imageUrl": "/images/products/metal-zipper-5-open-end-two-way.jpg"
+  },
+  {
+    "slug": "nylon-and-vislon-zipper-34",
+    "name": "Vislon Molded Zipper (Open-End Matching Slider)",
+    "category": "Nylon & Vislon Zippers",
+    "kind": "ZIPPER",
+    "productType": "VISOE",
+    "material": "Delrin / POM molded teeth · dyed poly tape",
+    "description": "Lightweight open-end Vislon molded plastic zipper with color-matched slider for sportswear and rainwear.",
+    "imageUrl": "/images/products/nylon-and-vislon-zipper-34.png"
+  },
+  {
+    "slug": "nylon-and-vislon-zipper-35",
+    "name": "Vislon Molded Zipper (Closed-End Embossed Puller)",
+    "category": "Nylon & Vislon Zippers",
+    "kind": "ZIPPER",
+    "productType": "VISCE",
+    "material": "Delrin / POM molded teeth · custom puller",
+    "description": "Closed-end Vislon molded zipper featuring a color-matched embossed puller for activewear, fleeces, and bags.",
+    "imageUrl": "/images/products/nylon-and-vislon-zipper-35.png"
+  },
+  {
+    "slug": "nylon-and-vislon-zipper-36",
+    "name": "Vislon Molded Zipper (Open-End Metal Slider)",
+    "category": "Nylon & Vislon Zippers",
+    "kind": "ZIPPER",
+    "productType": "VISOEM",
+    "material": "Delrin / POM teeth · plated metal slider",
+    "description": "Separating Vislon molded plastic zipper paired with a high-strength metal slider for outdoor and utility jackets.",
+    "imageUrl": "/images/products/nylon-and-vislon-zipper-36.png"
+  },
+  {
+    "slug": "nylon-and-vislon-zipper-37",
+    "name": "Vislon Molded Zipper (Closed-End Oval Puller)",
+    "category": "Nylon & Vislon Zippers",
+    "kind": "ZIPPER",
+    "productType": "VISCE2",
+    "material": "Delrin / POM molded teeth · poly tape",
+    "description": "Smooth-gliding closed-end Vislon zipper with a tonal oval puller tab, ideal for knitwear, pockets, and kids apparel.",
+    "imageUrl": "/images/products/nylon-and-vislon-zipper-37.png"
+  }
+]

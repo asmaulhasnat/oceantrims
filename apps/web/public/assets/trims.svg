@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="0 0 720 500">
+ <defs>
+  <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="4" dy="16" stdDeviation="13" flood-color="#334932" flood-opacity=".18"/></filter>
+  <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4M1 0v4" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width=".5"/></pattern>
+  <linearGradient id="ribbon" x1="0" x2="1"><stop stop-color="#718465"/><stop offset=".45" stop-color="#a2ad8b"/><stop offset="1" stop-color="#657d5d"/></linearGradient>
+ </defs>
+ <ellipse cx="361" cy="391" rx="230" ry="35" fill="#bdc9b2" opacity=".25"/>
+ <g transform="rotate(-18 333 245)">
+  <path d="M163 117h72v184c0 28 46 40 85 25l59-23 27 65-66 24c-79 29-177-7-177-80Z" fill="url(#ribbon)" filter="url(#shadow)"/>
+  <path d="M169 119v187c0 45 47 60 70 61M229 119v175" fill="none" stroke="#d8dec8" stroke-opacity=".5" stroke-width="1"/>
+  <path d="M163 117h72v184c0 28 46 40 85 25l59-23 27 65-66 24c-79 29-177-7-177-80Z" fill="url(#weave)"/>
+ </g>
+ <g transform="rotate(14 445 245)" filter="url(#shadow)">
+  <path d="M373 132l40-30h91l39 30v214H373Z" fill="#f8f4e7"/>
+  <path d="M383 138l35-26h81l34 26v198H383Z" fill="none" stroke="#c7c8b5" stroke-width=".7"/>
+  <circle cx="458" cy="129" r="5" fill="#859175"/>
+  <path d="M458 127c-38-61-20-105 7-92 37 19-13 67-7 92" fill="none" stroke="#b9ae8a" stroke-width="2.3"/>
+  <g fill="#375340" text-anchor="middle" font-family="Arial,sans-serif"><text x="458" y="213" font-size="21" letter-spacing="4">OCEAN</text><text x="458" y="238" font-size="15" letter-spacing="5">TRIMS</text><path d="M440 262h36" stroke="#8f9c81" stroke-width="1"/><text x="458" y="291" font-size="7" letter-spacing="1.5">THE FINISHING TOUCH</text></g>
+ </g>
+ <g transform="rotate(-12 295 234)" filter="url(#shadow)">
+  <rect x="151" y="173" width="270" height="116" rx="2" fill="#25483a"/>
+  <rect x="151" y="173" width="270" height="116" rx="2" fill="url(#weave)"/>
+  <path d="M160 180h252v102H160Z" stroke="#b8c0a1" stroke-width=".8" stroke-dasharray="2 3" fill="none"/>
+  <g fill="#eee9d4" font-family="Arial,sans-serif" text-anchor="middle"><text x="286" y="226" font-size="25" letter-spacing="5">OCEAN TRIMS</text><text x="286" y="252" font-size="7" letter-spacing="3">IT’S ALL IN THE DETAILS</text></g>
+ </g>
+</svg>

@@ -84,10 +84,20 @@ export function ResetPasswordForm({ initialToken = '' }: { initialToken?: string
       </Field>
       <Feedback message={error} error />
       <Feedback message={message} />
-      <Button type="submit" disabled={busy} className="w-full justify-between">
-        {busy ? 'Resetting password…' : 'Reset password'}
-        <ArrowRight size={17} />
-      </Button>
+      {message ? (
+        <Link
+          href="/login"
+          className="inline-flex w-full items-center justify-between rounded-sm bg-ink px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-charcoal"
+        >
+          Sign in with new password
+          <ArrowRight size={17} />
+        </Link>
+      ) : (
+        <Button type="submit" disabled={busy} className="w-full justify-between">
+          {busy ? 'Resetting password…' : 'Reset password'}
+          <ArrowRight size={17} />
+        </Button>
+      )}
       <p className="text-xs text-muted">
         Ready to sign in?{' '}
         <Link href="/login" className="text-ink underline underline-offset-4">Go to sign in</Link>

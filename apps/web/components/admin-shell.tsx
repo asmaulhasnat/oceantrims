@@ -7,14 +7,15 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, LayoutGrid, Package, Users, Settings2, LogOut, ChevronRight, ChevronDown, Menu, X, Printer, SlidersHorizontal, MessageSquare } from 'lucide-react';
 import type { User } from '../lib/types';
 import { api } from '../lib/client-api';
+import { hasPermission } from '../lib/rbac';
 
 const links = [
-  { href: '/admin', label: 'Overview', icon: LayoutGrid },
-  { href: '/admin/products', label: 'Product library', icon: Package },
-  { href: '/admin/content', label: 'Site content & UI', icon: SlidersHorizontal },
-  { href: '/admin/inquiries', label: 'Inquiries', icon: MessageSquare },
-  { href: '/admin/stickers', label: 'Sticker studio', icon: Printer },
-  { href: '/admin/team', label: 'Users', icon: Users, superOnly: true },
+  { href: '/admin', label: 'Overview', icon: LayoutGrid, permission: 'overview.view' },
+  { href: '/admin/products', label: 'Product library', icon: Package, permission: 'products.read' },
+  { href: '/admin/content', label: 'Site content & UI', icon: SlidersHorizontal, permission: 'content.manage' },
+  { href: '/admin/inquiries', label: 'Inquiries', icon: MessageSquare, permission: 'inquiries.read' },
+  { href: '/admin/stickers', label: 'Sticker studio', icon: Printer, permission: 'stickers.print' },
+  { href: '/admin/team', label: 'Users & roles', icon: Users, permission: 'users.read' },
   { href: '/admin/settings', label: 'Account settings', icon: Settings2 },
 ];
 
@@ -68,10 +69,10 @@ export function AdminShell({ user, children }: { user: User; children: ReactNode
       <button ref={closeRef} type="button" className="absolute right-1 top-1 p-2 text-white/50 lg:hidden" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={15} /></button>
       <div className="px-5 pt-8"><Link href="/" className="flex justify-center bg-canvas px-3 py-5" aria-label="Ocean Trims website"><Brand compact /></Link><div className="mb-9 mt-5 flex justify-between px-2 text-[9px] tracking-[.17em] text-white/40"><span>THE WORKSPACE</span><span>OT / 01</span></div></div>
       <nav aria-label="Admin navigation" className="space-y-1 px-4">
-        {links.filter(link => !link.superOnly || user.role === 'SUPER_ADMIN').map(link => <Link onClick={() => setOpen(false)} href={link.href} key={link.href} aria-current={pathname === link.href ? 'page' : undefined} className={`flex items-center gap-3 rounded-sm px-4 py-3.5 text-xs transition-colors ${pathname === link.href ? 'bg-accent text-charcoal' : 'text-white/55 hover:bg-white/5 hover:text-white'}`}><link.icon size={17} strokeWidth={1.5} />{link.label}{pathname === link.href && <ChevronRight size={13} className="ml-auto" />}</Link>)}
+        {links.filter(link => hasPermission(user, link.permission)).map(link => <Link onClick={() => setOpen(false)} href={link.href} key={link.href} aria-current={pathname === link.href ? 'page' : undefined} className={`flex items-center gap-3 rounded-sm px-4 py-3.5 text-xs transition-colors ${pathname === link.href ? 'bg-accent text-white' : 'text-white/55 hover:bg-white/5 hover:text-white'}`}><link.icon size={17} strokeWidth={1.5} />{link.label}{pathname === link.href && <ChevronRight size={13} className="ml-auto" />}</Link>)}
       </nav>
       <div className="mx-7 mt-10 border-t border-white/10 pt-6"><Link href="/products" target="_blank" rel="noreferrer" className="flex items-center justify-between text-[11px] text-white/45 hover:text-white">View live catalogue<ArrowUpRight size={15} /></Link></div>
-      <div className="mt-auto p-7"><p className="mb-4 text-[9px] tracking-[.18em] text-white/25">IT’S ALL IN THE DETAILS.</p><div className="flex items-center gap-3 border-t border-white/10 pt-5"><div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-xs text-accent">{user.name.split(' ').map(p => p[0]).slice(0, 2).join('')}</div><div className="min-w-0"><p className="truncate text-xs">{user.name}</p><p className="mt-1 text-[10px] text-white/40">{user.role === 'SUPER_ADMIN' ? 'Super admin' : 'Admin'}</p></div><button onClick={logout} disabled={signingOut} aria-label="Sign out" title="Sign out" className="ml-auto p-2 text-white/40 hover:text-white"><LogOut size={15} /></button></div>{error && <p role="alert" className="mt-3 text-xs text-red-200">{error}</p>}</div>
+      <div className="mt-auto p-7"><p className="mb-4 text-[9px] tracking-[.18em] text-white/25">IT’S ALL IN THE DETAILS.</p><div className="flex items-center gap-3 border-t border-white/10 pt-5"><div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-xs text-accent">{user.name.split(' ').map(p => p[0]).slice(0, 2).join('')}</div><div className="min-w-0"><p className="truncate text-xs">{user.name}</p><p className="mt-1 text-[10px] text-white/40">{user.role === 'SUPER_ADMIN' ? 'Super admin' : user.customRole?.name || 'Admin'}</p></div><button onClick={logout} disabled={signingOut} aria-label="Sign out" title="Sign out" className="ml-auto p-2 text-white/40 hover:text-white"><LogOut size={15} /></button></div>{error && <p role="alert" className="mt-3 text-xs text-red-200">{error}</p>}</div>
     </aside>
     <div inert={open && !desktop} className="lg:pl-62 print:pl-0">
       <header className="flex h-19 items-center justify-between gap-4 border-b border-line bg-white/50 px-6 md:px-10 print:hidden">
@@ -79,7 +80,7 @@ export function AdminShell({ user, children }: { user: User; children: ReactNode
         <div className="relative" ref={userMenuRef}>
           <button type="button" onClick={() => setUserMenuOpen(value => !value)} aria-expanded={userMenuOpen} aria-haspopup="menu" className="flex items-center gap-3 rounded-sm border border-line bg-white px-3 py-2 text-left transition-colors hover:border-ink">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-charcoal text-[10px] font-medium text-accent">{user.name.split(' ').map(p => p[0]).slice(0, 2).join('')}</span>
-            <span className="hidden sm:block"><span className="block text-xs font-medium leading-none text-ink">{user.name}</span><span className="mt-1 flex items-center gap-1.5 text-[9px] uppercase tracking-[.12em] text-muted"><span className="size-1.5 rounded-full bg-[#778e4d]" />{user.role === 'SUPER_ADMIN' ? 'Super admin' : 'Admin'}</span></span>
+            <span className="hidden sm:block"><span className="block text-xs font-medium leading-none text-ink">{user.name}</span><span className="mt-1 flex items-center gap-1.5 text-[9px] uppercase tracking-[.12em] text-muted"><span className="size-1.5 rounded-full bg-[#778e4d]" />{user.role === 'SUPER_ADMIN' ? 'Super admin' : user.customRole?.name || 'Admin'}</span></span>
             <ChevronDown size={14} className="text-muted" />
           </button>
           {userMenuOpen && <div role="menu" className="absolute right-0 z-50 mt-2 w-60 border border-line bg-white p-2 shadow-lg">
@@ -88,8 +89,8 @@ export function AdminShell({ user, children }: { user: User; children: ReactNode
               <p className="mt-0.5 truncate text-[11px] text-muted">{user.email}</p>
             </div>
             <div className="py-1">
-              {user.role === 'SUPER_ADMIN' && <Link role="menuitem" href="/admin/team" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2 text-xs text-ink hover:bg-sage"><Users size={14} className="text-muted" />Users &amp; create account</Link>}
-              <Link role="menuitem" href="/admin/settings" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2 text-xs text-ink hover:bg-sage"><Settings2 size={14} className="text-muted" />Account &amp; password</Link>
+              {hasPermission(user, 'users.read') && <Link role="menuitem" href="/admin/team" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2 text-xs text-ink hover:bg-sage"><Users size={14} className="text-muted" />Users &amp; roles</Link>}
+              <Link role="menuitem" href="/admin/settings" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2 text-xs text-ink hover:bg-sage"><Settings2 size={14} className="text-muted" />Profile &amp; password</Link>
             </div>
             <div className="border-t border-line pt-1">
               <button role="menuitem" type="button" onClick={logout} disabled={signingOut} className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs text-red-700 hover:bg-red-50"><LogOut size={14} />{signingOut ? 'Signing out…' : 'Sign out'}</button>

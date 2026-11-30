@@ -1,22 +1,34 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsBoolean, IsEmail, IsEnum, IsIn, IsObject, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
-import { ProductKind, Role } from '@prisma/client';
+import { IsArray, IsBoolean, IsEmail, IsEnum, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+import { Role } from '@prisma/client';
 import { normalizeEmail } from '../auth/auth.dto';
 
 const trim = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
 
 export class ProductDto {
-  @IsEnum(ProductKind) kind!: ProductKind;
+  @Transform(({ value }) => typeof value === 'string' ? value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_') : value)
+  @IsString() @Matches(/^[A-Z0-9_]{2,24}$/, { message: 'kind must be 2–24 uppercase letters, numbers, or underscores' }) kind!: string;
   @Transform(({ value }) => typeof value === 'string' ? value.trim().toUpperCase() : value)
   @IsString() @Matches(/^[A-Z0-9]{1,10}$/, { message: 'productType must contain 1–10 letters or numbers' }) productType!: string;
   @IsOptional() @IsBoolean() isSample?: boolean;
+  @IsOptional() @IsBoolean() regenerateCode?: boolean;
   @Transform(trim) @IsString() @MinLength(2) @MaxLength(120) name!: string;
   @Transform(trim) @IsString() @MaxLength(120) @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { message: 'slug must use lowercase letters, numbers and single hyphens' }) slug!: string;
   @Transform(trim) @IsString() @MinLength(10) @MaxLength(5000) description!: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(80) category?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(120) material?: string;
-  @IsOptional() @IsString() @MaxLength(2048) @Matches(/^(https:\/\/[^\s]+|\/assets\/products\/[a-z0-9-]+\.svg|\/images\/products\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/, { message: 'imageUrl must be an HTTPS URL or a local product image path' }) imageUrl?: string;
+  @IsOptional() @IsString() @MaxLength(2048) @Matches(/^(https:\/\/[^\s]+|\/assets\/products\/[a-z0-9-]+\.svg|\/images\/(?:products|site)\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/, { message: 'imageUrl must be an HTTPS URL or a local product/site image path' }) imageUrl?: string;
   @IsBoolean() published!: boolean;
+}
+
+export class AccessoryKindDto {
+  @Transform(({ value }) => typeof value === 'string' ? value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_') : value)
+  @IsString() @Matches(/^[A-Z0-9_]{2,24}$/, { message: 'key must be 2–24 uppercase letters, numbers, or underscores' }) key!: string;
+  @Transform(trim) @IsString() @MinLength(2) @MaxLength(60) label!: string;
+  @Transform(({ value }) => typeof value === 'string' ? value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') : value)
+  @IsString() @Matches(/^[A-Z0-9]{1,6}$/, { message: 'prefix must be 1–6 uppercase letters or numbers' }) prefix!: string;
+  @IsArray() @IsString({ each: true }) types!: string[];
+  @IsOptional() @IsInt() @Min(0) sortOrder?: number;
 }
 
 export class CreateUserDto {
@@ -24,11 +36,30 @@ export class CreateUserDto {
   @Transform(normalizeEmail) @IsEmail() @MaxLength(254) email!: string;
   @IsString() @MinLength(8) @MaxLength(128) password!: string;
   @IsEnum(Role) role!: Role;
+  @IsOptional() @IsUUID() customRoleId?: string | null;
 }
 
 export class UpdateUserDto {
+  @IsOptional() @Transform(trim) @IsString() @MinLength(2) @MaxLength(100) name?: string;
+  @IsOptional() @Transform(normalizeEmail) @IsEmail() @MaxLength(254) email?: string;
   @IsEnum(Role) role!: Role;
+  @IsOptional() @IsUUID() customRoleId?: string | null;
   @IsBoolean() isActive!: boolean;
+}
+
+export class CustomRoleDto {
+  @Transform(({ value }) => typeof value === 'string' ? value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_') : value)
+  @IsString() @Matches(/^[A-Z0-9_]{2,32}$/, { message: 'key must be 2–32 uppercase letters, numbers, or underscores' })
+  key!: string;
+
+  @Transform(trim) @IsString() @MinLength(2) @MaxLength(60)
+  name!: string;
+
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(240)
+  description?: string;
+
+  @IsArray() @IsString({ each: true })
+  permissions!: string[];
 }
 
 export class ResetUserPasswordDto {

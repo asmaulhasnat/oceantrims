@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
 import { hashPassword, hashToken, verifyPassword } from './password';
 import { userSelect } from './auth.guard';
+import { resolveUserPermissions } from './rbac';
 
 const dummyHash = hashPassword('timing-only-placeholder-not-an-account');
 export const SESSION_DURATION = 8 * 60 * 60 * 1000;
@@ -22,7 +23,8 @@ export class AuthService {
       await tx.auditLog.create({ data: { actorId: user.id, action: 'AUTH_LOGIN', detail: `${user.name} signed in` } });
     });
     const safeUser = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: userSelect });
-    return { token, user: safeUser };
+    const permissions = await resolveUserPermissions(this.prisma, safeUser);
+    return { token, user: { ...safeUser, permissions } };
   }
 
   async logout(token: string) { await this.prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } }); }
@@ -66,6 +68,23 @@ export class AuthService {
       await tx.passwordResetToken.update({ where: { id: record.id }, data: { usedAt: new Date() } });
       await tx.session.deleteMany({ where: { userId: record.userId } });
       await tx.auditLog.create({ data: { actorId: record.userId, action: 'AUTH_PASSWORD_RESET', detail: `${record.user.name} reset their password` } });
+    });
+  }
+
+  async updateProfile(id: string, name: string, email: string) {
+    const existing = await this.prisma.user.findFirst({ where: { email, id: { not: id } } });
+    if (existing) throw new BadRequestException('Another account already uses that email address');
+    return this.prisma.$transaction(async tx => {
+      const updated = await tx.user.update({
+        where: { id },
+        data: { name, email },
+        select: userSelect,
+      });
+      await tx.auditLog.create({
+        data: { actorId: id, action: 'AUTH_PROFILE_UPDATED', detail: `${updated.name} updated their profile` },
+      });
+      const permissions = await resolveUserPermissions(this.prisma, updated);
+      return { ...updated, permissions };
     });
   }
 }

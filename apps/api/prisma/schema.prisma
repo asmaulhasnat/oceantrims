@@ -14,30 +14,27 @@ model Product {
   category    String?
   material    String?
   imageUrl    String?
-  kind        ProductKind @default(OTHER)
-  productType String      @default("GENERAL")
-  code        String      @unique
-  isSample    Boolean     @default(false)
+  kind        String   @default("OTHER")
+  productType String   @default("GENERAL")
+  code        String   @unique
+  isSample    Boolean  @default(false)
   published   Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@index([published, createdAt])
+  @@index([kind])
 }
 
-enum ProductKind {
-  BUTTON
-  ZIPPER
-  SNAP
-  ELASTIC
-  LABEL
-  TAPE
-  DRAWSTRING
-  HOOK
-  EYELET
-  RIVET
-  BUCKLE
-  OTHER
+model AccessoryKind {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  label     String
+  prefix    String
+  types     String[] @default([])
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ProductCodeSequence {
@@ -50,18 +47,34 @@ enum Role {
   SUPER_ADMIN
 }
 
+model CustomRole {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  name        String
+  description String?
+  permissions String[] @default([])
+  isSystem    Boolean  @default(false)
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 model User {
   id           String    @id @default(uuid())
   email        String    @unique
   name         String
   passwordHash String
   role         Role      @default(ADMIN)
+  customRoleId String?
+  customRole   CustomRole? @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
   isActive     Boolean   @default(true)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   sessions     Session[]
   auditLogs    AuditLog[]
   resetTokens  PasswordResetToken[]
+
+  @@index([customRoleId])
 }
 
 model PasswordResetToken {

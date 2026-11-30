@@ -42,16 +42,61 @@ export function StickerStudio({ products }: { products: Product[] }) {
       <div className="flex items-center gap-3 text-[11px] leading-6 text-muted"><Check size={17} className="shrink-0 text-brand-teal" /><p>Print scale: <strong className="text-ink">100% / actual size.</strong><br />Turn off browser headers and footers.</p></div>
     </div>
     {total > 500 && <div className="mb-6 print:hidden"><Feedback message="Choose up to 500 stickers per print job. Reduce the quantities to continue." error /></div>}
-    <div className="grid items-start gap-8 xl:grid-cols-[minmax(300px,.85fr)_minmax(0,1.15fr)] print:block">
+    <div className="grid items-start gap-8 xl:grid-cols-[minmax(360px,1fr)_minmax(0,1.15fr)] print:block">
       <section className="print:hidden">
-        <div className="mb-5 flex items-center justify-between"><h2 className="font-serif text-2xl tracking-[-.03em]">Choose your details</h2><span className="text-[10px] text-muted">{selected.length} selected</span></div>
+        <div className="mb-5 flex items-center justify-between"><h2 className="font-[var(--font-display)] text-xl font-semibold tracking-tight">Choose your details</h2><span className="text-[11px] font-medium text-muted">{selected.length} selected</span></div>
         <div className="relative mb-4"><Search size={15} className="absolute left-3 top-3.5 text-muted" /><Input className="pl-10" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a name or product code…" aria-label="Search sticker products" /></div>
-        <div className="mb-4 flex justify-between text-[10px]"><button onClick={() => setSelected(current => [...new Set([...current, ...filtered.map(p => p.id)])])} className="text-ink hover:underline">Select all in view</button><button onClick={() => setSelected([])} className="text-muted hover:text-ink">Clear selection</button></div>
-        <div className="max-h-145 overflow-y-auto border-y border-line">{filtered.map(product => <div key={product.id} className="flex items-center gap-3 border-b border-line py-4 last:border-b-0"><input type="checkbox" aria-label={`Select ${product.name}`} checked={selected.includes(product.id)} onChange={() => toggle(product.id)} className="size-4 shrink-0 accent-ink" /><label className="min-w-0 flex-1 cursor-pointer" onClick={() => toggle(product.id)}><span className="block truncate text-xs font-medium">{product.name}</span><span className="mt-1 block font-mono text-[10px] text-ink">{product.code}</span></label><Input type="number" min={1} max={100} step={1} value={quantities[product.id] || 1} onChange={event => { const value = Number(event.target.value); setQuantities(current => ({ ...current, [product.id]: Math.max(1, Math.min(100, Number.isFinite(value) ? Math.floor(value) : 1)) })); }} aria-label={`Copies of ${product.code}`} className="w-17 px-2 py-2" /></div>)}{!filtered.length && <p className="py-10 text-sm text-muted">No products match this search.</p>}</div>
+        <div className="mb-4 flex justify-between text-xs"><button type="button" onClick={() => setSelected(current => [...new Set([...current, ...filtered.map(p => p.id)])])} className="font-medium text-brand-teal hover:underline">Select all in view</button><button type="button" onClick={() => setSelected([])} className="text-muted hover:text-ink">Clear selection</button></div>
+        <div className="max-h-145 overflow-y-auto border-y border-line divide-y divide-line">
+          {filtered.map(product => {
+            const isChecked = selected.includes(product.id);
+            return (
+              <div
+                key={product.id}
+                className={`flex items-center gap-3 px-2.5 py-3.5 transition-colors ${
+                  isChecked ? 'bg-[#F0F7FC]/70' : 'hover:bg-sage/40'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${product.name}`}
+                  checked={isChecked}
+                  onChange={() => toggle(product.id)}
+                  className="size-4.5 shrink-0 cursor-pointer accent-[#0E6BA8]"
+                />
+                <label className="min-w-0 flex-1 cursor-pointer select-none" onClick={() => toggle(product.id)}>
+                  <span className="block text-[13px] font-medium leading-snug text-ink">{product.name}</span>
+                  <span className="mt-1 inline-block rounded-sm bg-sage px-1.5 py-0.5 font-mono text-[11px] font-semibold text-brand-teal">
+                    {product.code}
+                  </span>
+                </label>
+                <div className="w-18 shrink-0">
+                  <Input
+                    type="number"
+                    min={1}
+                    max={100}
+                    step={1}
+                    value={quantities[product.id] || 1}
+                    onChange={event => {
+                      const value = Number(event.target.value);
+                      setQuantities(current => ({
+                        ...current,
+                        [product.id]: Math.max(1, Math.min(100, Number.isFinite(value) ? Math.floor(value) : 1)),
+                      }));
+                    }}
+                    aria-label={`Copies of ${product.code}`}
+                    className="!w-18 px-2 py-2 text-center text-xs font-semibold"
+                  />
+                </div>
+              </div>
+            );
+          })}
+          {!filtered.length && <p className="py-10 text-sm text-muted">No products match this search.</p>}
+        </div>
         <Link href="/admin/products" className="mt-5 inline-flex items-center gap-2 text-xs text-muted hover:text-ink"><ArrowLeft size={13} />Back to product library</Link>
       </section>
       <section className="min-w-0 border border-line bg-white/60 p-5 md:p-6 print:border-0 print:bg-white print:p-0">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden"><div><p className="text-[9px] tracking-[.16em] text-muted">PRINT PREVIEW</p><h2 className="mt-2 font-serif text-2xl tracking-[-.03em]">Small label. Clear identity.</h2></div><span className="border border-line bg-white px-3 py-2 font-mono text-[10px]">{size.width} × {size.height} mm</span></div>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden"><div><p className="text-[9px] tracking-[.16em] text-muted">PRINT PREVIEW</p><h2 className="mt-2 font-[var(--font-display)] text-xl font-semibold tracking-tight">Small label. Clear identity.</h2></div><span className="border border-line bg-white px-3 py-2 font-mono text-[10px]">{size.width} × {size.height} mm</span></div>
         <p className="mb-5 text-[10px] text-muted print:hidden">{total} stickers · {pages.length} {pages.length === 1 ? 'page' : 'pages'}{paper === 'a4' ? ` · up to ${layout.perPage} per A4 sheet` : ' · one sticker per roll page'}</p>
         <div className="overflow-x-auto print:overflow-visible">
           {pages.map((page, pageIndex) => <div key={pageIndex} className="sticker-sheet mb-6 grid bg-white last:mb-0 print:mb-0" style={{ gridTemplateColumns: `repeat(${layout.columns}, ${size.width}mm)`, gap: `${layout.gap}mm`, width: `${layout.sheetWidth}mm` }}>

@@ -1,6 +1,26 @@
 import Image from 'next/image';
 
-export function Brand({ compact = false, priority = false }: { compact?: boolean; priority?: boolean }) {
+export function Brand({
+  compact = false,
+  priority = false,
+  logoUrl,
+  name,
+}: {
+  compact?: boolean;
+  priority?: boolean;
+  logoUrl?: string;
+  name?: string;
+}) {
+  if (logoUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={logoUrl}
+        alt={name || 'Ocean Trims'}
+        className={`block w-auto object-contain ${compact ? 'h-10' : 'h-14 sm:h-16'}`}
+      />
+    );
+  }
   return (
     <span className={`inline-flex max-w-full items-center justify-center ${compact ? 'gap-2.5' : 'gap-3.5 sm:gap-5'}`}>
       <Image

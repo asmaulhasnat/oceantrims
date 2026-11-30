@@ -4,12 +4,36 @@ import { Role } from '@prisma/client';
 import type { Request } from 'express';
 import { PrismaService } from '../prisma.service';
 import { hashToken } from './password';
+import { resolveUserPermissions } from './rbac';
 
 export const SESSION_COOKIE = 'ocean_session';
 export const Public = () => SetMetadata('public', true);
 export const Roles = (...roles: Role[]) => SetMetadata('roles', roles);
-export const userSelect = { id: true, name: true, email: true, role: true, isActive: true, createdAt: true } as const;
-export type SessionUser = { id: string; name: string; email: string; role: Role; isActive: boolean; createdAt: Date };
+export const RequirePermissions = (...permissions: string[]) => SetMetadata('permissions', permissions);
+
+export const userSelect = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  customRoleId: true,
+  customRole: { select: { id: true, key: true, name: true, permissions: true } },
+  isActive: true,
+  createdAt: true,
+} as const;
+
+export type SessionUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  customRoleId: string | null;
+  customRole: { id: string; key: string; name: string; permissions: string[] } | null;
+  permissions: string[];
+  isActive: boolean;
+  createdAt: Date;
+};
+
 export type AuthRequest = Request & { user: SessionUser };
 
 @Injectable()
@@ -23,9 +47,21 @@ export class SessionGuard implements CanActivate {
     if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) throw new UnauthorizedException('Please sign in to continue');
     const session = await this.prisma.session.findUnique({ where: { tokenHash: hashToken(token) }, include: { user: { select: userSelect } } });
     if (!session || session.expiresAt <= new Date() || !session.user.isActive) throw new UnauthorizedException('Your session has ended. Please sign in again');
-    request.user = session.user;
+
+    const permissions = await resolveUserPermissions(this.prisma, session.user);
+    request.user = { ...session.user, permissions };
+
     const roles = this.reflector.getAllAndOverride<Role[]>('roles', [context.getHandler(), context.getClass()]);
     if (roles && !roles.includes(session.user.role)) throw new ForbiddenException('Super admin access is required');
+
+    const requiredPerms = this.reflector.getAllAndOverride<string[]>('permissions', [context.getHandler(), context.getClass()]);
+    if (requiredPerms && requiredPerms.length > 0) {
+      const missing = requiredPerms.filter((p) => !permissions.includes(p));
+      if (missing.length > 0) {
+        throw new ForbiddenException(`Missing access permission: ${missing.join(', ')}`);
+      }
+    }
+
     return true;
   }
 }

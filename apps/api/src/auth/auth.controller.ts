@@ -1,9 +1,9 @@
-import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Put, Req, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { AuthService, SESSION_DURATION } from './auth.service';
 import { AuthRequest, Public, SESSION_COOKIE } from './auth.guard';
-import { ChangePasswordDto, ForgotPasswordDto, LoginDto, ResetPasswordDto } from './auth.dto';
+import { ChangePasswordDto, ForgotPasswordDto, LoginDto, ResetPasswordDto, UpdateProfileDto } from './auth.dto';
 
 const cookieOptions = () => ({ httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/' });
 
@@ -20,6 +20,11 @@ export class AuthController {
 
   @Get('me')
   me(@Req() request: AuthRequest) { return request.user; }
+
+  @Put('profile') @HttpCode(200)
+  async updateProfile(@Req() request: AuthRequest, @Body() body: UpdateProfileDto) {
+    return this.auth.updateProfile(request.user.id, body.name, body.email);
+  }
 
   @Post('logout') @HttpCode(200)
   async logout(@Req() request: AuthRequest, @Res({ passthrough: true }) response: Response) {
@@ -41,7 +46,8 @@ export class AuthController {
     const response: { message: string; resetUrl?: string } = {
       message: 'If an active account matches that email, a password reset link is ready.',
     };
-    if (process.env.NODE_ENV !== 'production' && resetToken) {
+    const exposeResetLink = process.env.NODE_ENV !== 'production' || !process.env.SMTP_HOST;
+    if (exposeResetLink && resetToken) {
       response.resetUrl = `/reset-password?token=${resetToken}`;
     }
     return response;

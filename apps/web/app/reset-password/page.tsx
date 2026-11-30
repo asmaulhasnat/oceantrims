@@ -16,7 +16,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
       <div className="my-auto w-full max-w-md self-center py-12">
         <div className="mb-10"><Brand priority /></div>
         <p className="mb-3 text-[10px] font-medium tracking-[.2em] text-muted">ACCOUNT RECOVERY</p>
-        <h1 className="font-serif text-4xl tracking-[-.04em]">Set a new password.</h1>
+        <h1 className="font-[var(--font-display)] text-3xl font-semibold tracking-tight">Set a new password.</h1>
         <p className="mb-8 mt-3 text-sm leading-6 text-muted">Choose a new password for your Ocean Trims account. All active sessions will be signed out.</p>
         <ResetPasswordForm initialToken={token || ''} />
       </div>

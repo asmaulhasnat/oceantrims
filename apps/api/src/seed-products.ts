@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ProductKind } from '@prisma/client';
 import { PrismaService } from './prisma.service';
 import { reserveProductCode } from './admin/product-codes';
 
@@ -9,7 +8,7 @@ interface SeedProduct {
   slug: string;
   name: string;
   category: string;
-  kind: ProductKind;
+  kind: string;
   productType: string;
   material: string;
   description: string;

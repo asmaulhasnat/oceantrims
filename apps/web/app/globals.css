@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -7,15 +7,15 @@
   --color-sage: #f5f3ef;
   --color-line: #e2e8f0;
   --color-muted: #475569;
-  --color-accent: #c5892f;
-  --color-brand-teal: #b4771f;
+  --color-accent: #0e6ba8;
+  --color-brand-teal: #0e6ba8;
   --color-brand-orange: #ed7c19;
   --color-brand-purple: #793daa;
   --color-brand-red: #ed2526;
   --color-brand-green: #219448;
   --color-charcoal: #0f172a;
-  --font-sans: 'DM Sans', Arial, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+  --font-sans: 'Manrope', Arial, sans-serif;
+  --font-display: 'Manrope', Arial, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 }
 
@@ -26,5 +26,5 @@
   button:disabled { @apply cursor-wait opacity-50; }
   input, select, textarea { @apply min-w-0; }
   ::selection { @apply bg-accent/30; }
-  :focus-visible { outline: 2px solid #b4771f; }
+  :focus-visible { outline: 2px solid #0e6ba8; }
 }

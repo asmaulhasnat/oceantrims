@@ -24,4 +24,4 @@ class HealthController {
     { provide: APP_GUARD, useClass: SessionGuard },
   ],
 })
-export class AppModule {}
+export class AppModule { }

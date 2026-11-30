@@ -43,7 +43,7 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
     setError('');
     setBusy(true);
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -56,9 +56,10 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
           message,
         }),
       });
-      const data = (await res.json()) as { ok?: boolean; reference?: string; error?: string };
+      const data = (await res.json()) as { ok?: boolean; reference?: string; message?: string | string[]; error?: string };
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'Could not submit inquiry.');
+        const msg = Array.isArray(data.message) ? data.message.join('. ') : data.message || data.error;
+        throw new Error(msg || 'Could not submit inquiry.');
       }
       setSubmittedRef(data.reference || 'OT-RECEIVED');
     } catch (err) {
@@ -74,7 +75,7 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#e9efde] text-[#496131]">
           <CheckCircle2 size={24} />
         </div>
-        <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-[#B4771F]">
+        <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-[#0E6BA8]">
           Reference: {submittedRef}
         </p>
         <h2 className="mt-2 font-[var(--font-display)] text-2xl font-semibold text-slate-950">
@@ -152,7 +153,7 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
                 key={cat}
                 className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs transition-colors ${
                   active
-                    ? 'border-[#C5892F] bg-[#FAF7F0] font-medium text-slate-950'
+                    ? 'border-[#0E6BA8] bg-[#F0F7FC] font-medium text-slate-950'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                 }`}
               >
@@ -160,7 +161,7 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
                   type="checkbox"
                   checked={active}
                   onChange={() => toggleCategory(cat)}
-                  className="size-3.5 accent-[#B4771F]"
+                  className="size-3.5 accent-[#0E6BA8]"
                 />
                 <span>{cat}</span>
               </label>

@@ -17,5 +17,5 @@ export function Badge({ children, active = true }: { children: ReactNode; active
   return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-medium ${active ? 'bg-[#e9efde] text-[#496131]' : 'bg-[#eeece5] text-[#817662]'}`}><span className={`size-1.5 rounded-full ${active ? 'bg-[#718d45]' : 'bg-[#ac9a79]'}`} />{children}</span>;
 }
 export function SectionHeading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
-  return <div className="mb-9 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-3 text-[10px] font-medium uppercase tracking-[.18em] text-muted">{eyebrow}</p><h1 className="font-serif text-4xl tracking-[-.04em] md:text-[42px]">{title}</h1><p className="mt-3 max-w-xl text-sm leading-6 text-muted">{description}</p></div>{action}</div>;
+  return <div className="mb-9 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-3 text-[10px] font-medium uppercase tracking-[.18em] text-muted">{eyebrow}</p><h1 className="font-[var(--font-display)] text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1><p className="mt-3 max-w-xl text-sm leading-6 text-muted">{description}</p></div>{action}</div>;
 }

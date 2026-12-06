@@ -169,14 +169,6 @@ export function SiteContentEditor({ initialContent }: { initialContent: SiteCont
             />
           </Field>
 
-          <Field label="About Company Secondary Paragraph">
-            <Textarea
-              rows={2}
-              value={content.hero.subText}
-              onChange={(e) => setContent({ ...content, hero: { ...content.hero, subText: e.target.value } })}
-            />
-          </Field>
-
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Primary Button Label">
               <Input
@@ -294,7 +286,7 @@ export function SiteContentEditor({ initialContent }: { initialContent: SiteCont
                         category: 'Buttons',
                         title: 'New Featured Trim',
                         image: '/images/products/metal-brass-quality-button.jpg',
-                        href: '/products',
+                        href: '/productscategory',
                       },
                     ],
                   },
@@ -465,7 +457,7 @@ export function SiteContentEditor({ initialContent }: { initialContent: SiteCont
                         badge: 'New',
                         title: 'New Category',
                         description: 'Describe trim styles and finishes in this category.',
-                        href: '/products',
+                        href: '/productscategory',
                         tags: ['Export Grade', 'Custom Finish'],
                       },
                     ],
@@ -708,13 +700,6 @@ export function SiteContentEditor({ initialContent }: { initialContent: SiteCont
             </div>
           </Field>
 
-          <Field label="Footer Copyright / Tagline">
-            <Input
-              value={content.footer.copyrightText}
-              onChange={(e) => setContent({ ...content, footer: { ...content.footer, copyrightText: e.target.value } })}
-            />
-          </Field>
-
           <div className="border-t border-line pt-5">
             <div className="mb-3 flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Footer Links (CRUD)</p>
@@ -723,7 +708,7 @@ export function SiteContentEditor({ initialContent }: { initialContent: SiteCont
                 onClick={() =>
                   setContent({
                     ...content,
-                    footer: { ...content.footer, links: [...content.footer.links, { label: 'New Link', href: '/products' }] },
+                    footer: { ...content.footer, links: [...content.footer.links, { label: 'New Link', href: '/productscategory' }] },
                   })
                 }
                 className="inline-flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 text-xs font-medium hover:border-ink"

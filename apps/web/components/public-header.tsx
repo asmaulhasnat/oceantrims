@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight } from 'lucide-react';
+import { FiArrowUpRight } from 'react-icons/fi';
 import { Brand } from './brand';
 
 export function PublicHeader({
@@ -24,8 +24,8 @@ export function PublicHeader({
             Home
           </Link>
           <Link
-            href="/products"
-            className={`whitespace-nowrap transition-colors ${pathname?.startsWith('/products') ? 'text-brand-teal' : 'text-muted hover:text-ink'}`}
+            href="/productscategory"
+            className={`whitespace-nowrap transition-colors ${pathname?.startsWith('/productscategory') || pathname?.startsWith('/products') ? 'text-brand-teal' : 'text-muted hover:text-ink'}`}
           >
             Collection
           </Link>
@@ -39,7 +39,7 @@ export function PublicHeader({
             href="/login"
             className="hidden items-center gap-1.5 whitespace-nowrap rounded-sm border border-line bg-white px-3.5 py-2 text-[11px] font-semibold text-ink transition-colors hover:border-ink sm:inline-flex"
           >
-            Staff portal <ArrowUpRight size={13} />
+            Staff portal <FiArrowUpRight size={14} aria-hidden="true" />
           </Link>
         </nav>
       </div>

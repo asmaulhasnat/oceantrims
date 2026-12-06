@@ -3,9 +3,9 @@ import { publicPath } from '../lib/public-path';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Mail, Package, Search, X } from 'lucide-react';
+import { ArrowRight, Cable, Check, CircleDot, Copy, Layers, Mail, Package, Search, Tag, X } from 'lucide-react';
 import type { Product } from '../lib/types';
-import { Input, Button } from './ui';
+import { Button, Input } from './ui';
 import { Modal } from './modal';
 
 export function PublicCatalogue({
@@ -24,19 +24,62 @@ export function PublicCatalogue({
   }, [products]);
 
   const categories = ['All accessories', ...Array.from(categoryCounts.keys())];
+  const categoryItems = Array.from(categoryCounts.entries());
   const validInitial = categories.includes(initialCategory) ? initialCategory : 'All accessories';
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(validInitial);
+  const [showAllProducts, setShowAllProducts] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [selected, setSelected] = useState<Product | null>(null);
   const [copiedCode, setCopiedCode] = useState('');
 
+  const searchTerm = query.trim().toLowerCase();
+  function searchableText(product: Product) {
+    return `${product.name} ${product.code} ${product.productType} ${product.category || ''} ${product.material || ''} ${product.description}`.toLowerCase();
+  }
+
+  const suggestions = searchTerm
+    ? products.filter(product => searchableText(product).includes(searchTerm)).slice(0, 7)
+    : [];
   const filtered = products.filter(
     product =>
       (category === 'All accessories' || product.category === category) &&
-      `${product.name} ${product.code} ${product.productType} ${product.category || ''} ${product.material || ''} ${product.description}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+      (!searchTerm || searchableText(product).includes(searchTerm)),
   );
+  const showCategoryOverview = category === 'All accessories' && !showAllProducts && !searchTerm;
+
+  function selectSuggestion(product: Product) {
+    setQuery(product.name);
+    setCategory('All accessories');
+    setShowAllProducts(true);
+    setActiveSuggestion(-1);
+    setSearchFocused(false);
+  }
+
+  function getCategoryIcon(name: string) {
+    if (/button|rivet|fastener/i.test(name)) return CircleDot;
+    if (/zipper|closure/i.test(name)) return Cable;
+    if (/hardware|elastic|thread/i.test(name)) return Layers;
+    if (/label|tag|sticker/i.test(name)) return Tag;
+    return Package;
+  }
+
+  function getCategoryTone(name: string, index: number) {
+    if (/button|rivet|fastener/i.test(name)) return 'bg-gradient-to-br from-[#FCE1EC] to-[#FFF0F5]';
+    if (/nylon|vislon|elastic|thread/i.test(name)) return 'bg-gradient-to-br from-[#EDE4FF] to-[#F7F1FF]';
+    if (/zipper|closure/i.test(name)) return 'bg-gradient-to-br from-[#DCEBFF] to-[#EEF5FF]';
+    if (/hardware|elastic|thread/i.test(name)) return 'bg-gradient-to-br from-[#DDF7E8] to-[#EFFBF4]';
+    if (/label|tag|sticker/i.test(name)) return 'bg-gradient-to-br from-[#FFF1C7] to-[#FFF9E6]';
+    const tones = [
+      'bg-gradient-to-br from-[#FCE1EC] to-[#FFF0F5]',
+      'bg-gradient-to-br from-[#DCEBFF] to-[#EEF5FF]',
+      'bg-gradient-to-br from-[#DDF7E8] to-[#EFFBF4]',
+      'bg-gradient-to-br from-[#FFF1C7] to-[#FFF9E6]',
+      'bg-gradient-to-br from-[#EDE4FF] to-[#F7F1FF]',
+    ];
+    return tones[index % tones.length];
+  }
 
   async function copyCode(code: string) {
     try {
@@ -50,48 +93,108 @@ export function PublicCatalogue({
 
   return (
     <>
-      {/* TOP HEADER + DEDICATED SEARCH BAR */}
-      <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-        <div>
-          <div className="mb-3 inline-flex items-center gap-2.5">
-            <span className="h-px w-6 bg-[#0E6BA8]" />
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0E6BA8]">
-              The Ocean Trims Collection
-            </span>
-          </div>
-          <h1 className="font-[var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-slate-950 md:text-5xl lg:text-[3.4rem]">
-            Finishing touches.
-            <br />
-            <span className="font-serif font-normal italic tracking-normal text-[#0E6BA8]">
-              A lasting identity.
-            </span>
-          </h1>
+      <svg aria-hidden="true" className="pointer-events-none absolute size-0 overflow-hidden">
+        <defs>
+          <linearGradient id="catalogue-icon-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ed2526" />
+            <stop offset="24%" stopColor="#ed7c19" />
+            <stop offset="48%" stopColor="#e5c928" />
+            <stop offset="68%" stopColor="#219448" />
+            <stop offset="84%" stopColor="#0e6ba8" />
+            <stop offset="100%" stopColor="#793daa" />
+          </linearGradient>
+        </defs>
+      </svg>
+      {/* Catalogue heading */}
+      <div className="mb-8">
+        <div className="mb-3 inline-flex items-center gap-2.5">
+          <span className="h-px w-6 bg-[#0E6BA8]" />
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0E6BA8]">
+            The Ocean Trims Collection
+          </span>
         </div>
-
-        <div className="flex w-full flex-col gap-3 lg:max-w-sm lg:items-end">
-          <div className="relative w-full">
-            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <Input
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              placeholder="Search by name, code or material…"
-              aria-label="Search the collection"
-              className="rounded-xl border-slate-200 bg-white py-3 pl-10 pr-10 shadow-sm"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-900"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-          <p className="text-xs leading-relaxed text-slate-500 lg:text-right">
-            Buttons, snaps, rivets, eyelets and zippers. Click any trim to inspect its code and specifications.
-          </p>
+        <h1 className="font-[var(--font-sans)] text-[clamp(1.8rem,4.5vw,3.4rem)] font-bold leading-[1.08] tracking-tight text-slate-950">
+          {category === 'All accessories' ? (
+            <>Finishing touches.{' '}<span className="font-serif font-normal italic tracking-normal text-[#0E6BA8]">A lasting identity.</span></>
+          ) : category}
+        </h1>
+        <div className="relative mt-4 max-w-xl">
+          <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Input
+            value={query}
+            onChange={event => {
+              const value = event.target.value;
+              setQuery(value);
+              setCategory('All accessories');
+              setShowAllProducts(Boolean(value.trim()));
+              setActiveSuggestion(-1);
+            }}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+            onKeyDown={event => {
+              if (event.key === 'ArrowDown' && suggestions.length) {
+                event.preventDefault();
+                setActiveSuggestion(index => Math.min(index + 1, suggestions.length - 1));
+              } else if (event.key === 'ArrowUp' && suggestions.length) {
+                event.preventDefault();
+                setActiveSuggestion(index => Math.max(index - 1, 0));
+              } else if (event.key === 'Enter' && activeSuggestion >= 0 && suggestions[activeSuggestion]) {
+                event.preventDefault();
+                selectSuggestion(suggestions[activeSuggestion]);
+              } else if (event.key === 'Escape') {
+                setSearchFocused(false);
+                setActiveSuggestion(-1);
+              }
+            }}
+            role="combobox"
+            aria-label="Search products by name, code, category, or material"
+            aria-autocomplete="list"
+            aria-expanded={searchFocused && Boolean(searchTerm)}
+            aria-controls="catalogue-search-suggestions"
+            aria-activedescendant={activeSuggestion >= 0 ? `product-suggestion-${suggestions[activeSuggestion]?.id}` : undefined}
+            placeholder="Search products, codes, categories or materials"
+            className="rounded-xl border-slate-200 bg-white/90 py-3 pl-11 pr-11 shadow-sm"
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear product search"
+              onClick={() => {
+                setQuery('');
+                setCategory('All accessories');
+                setShowAllProducts(false);
+                setActiveSuggestion(-1);
+              }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          )}
+          {searchFocused && searchTerm && (
+            <div id="catalogue-search-suggestions" role="listbox" className="absolute inset-x-0 top-full z-20 mt-2 max-h-72 overflow-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10">
+              {suggestions.length ? suggestions.map((product, index) => (
+                <button
+                  id={`product-suggestion-${product.id}`}
+                  key={product.id}
+                  type="button"
+                  role="option"
+                  aria-selected={activeSuggestion === index}
+                  onMouseDown={event => event.preventDefault()}
+                  onMouseEnter={() => setActiveSuggestion(index)}
+                  onClick={() => selectSuggestion(product)}
+                  className={`flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-left transition ${activeSuggestion === index ? 'bg-[#EAF4FB]' : 'hover:bg-slate-50'}`}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-slate-800">{product.name}</span>
+                    <span className="mt-0.5 block truncate text-[11px] text-slate-500">{product.category || 'Accessories'}{product.material ? ` · ${product.material}` : ''}</span>
+                  </span>
+                  <span className="shrink-0 font-mono text-[11px] font-semibold text-[#0E6BA8]">{product.code}</span>
+                </button>
+              )) : (
+                <p role="status" className="px-3 py-3 text-xs text-slate-500">No matching products in the catalogue.</p>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -107,6 +210,59 @@ export function PublicCatalogue({
         </section>
       ) : (
         <>
+          {showCategoryOverview ? (
+            <section aria-labelledby="browse-categories" className="mb-8">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0E6BA8]">Explore the range</p>
+                  <h2 id="browse-categories" className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Browse by category</h2>
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {categoryItems.map(([name, count], index) => {
+                  const Icon = getCategoryIcon(name);
+                  return (
+                    <Link
+                      key={name}
+                      href={`/productscategory?category=${encodeURIComponent(name)}`}
+                      className={`group flex min-h-36 flex-col items-start justify-between rounded-2xl border border-white/80 p-5 text-left shadow-sm shadow-slate-400/5 transition duration-200 hover:-translate-y-0.5 hover:border-white hover:shadow-md ${getCategoryTone(name, index)}`}
+                    >
+                      <span className="flex w-full items-center justify-between">
+                        <span className="flex size-12 items-center justify-center rounded-xl bg-white/75 text-[#0E6BA8] shadow-sm ring-1 ring-white/80">
+                          <Icon size={25} stroke="url(#catalogue-icon-gradient)" strokeWidth={1.8} aria-hidden="true" />
+                        </span>
+                        <ArrowRight size={17} className="text-slate-400 transition group-hover:translate-x-1 group-hover:text-[#0E6BA8]" aria-hidden="true" />
+                      </span>
+                      <span>
+                        <span className="block text-sm font-semibold text-slate-800">{name}</span>
+                        <span className="mt-1 block text-xs text-slate-500">{count} {count === 1 ? 'product' : 'products'}</span>
+                      </span>
+                    </Link>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setShowAllProducts(true);
+                  }}
+                  className="group flex min-h-36 flex-col items-start justify-between rounded-2xl border border-white/80 bg-gradient-to-br from-[#DCEBFF] to-[#EDE4FF] p-5 text-left shadow-sm shadow-slate-400/5 transition duration-200 hover:-translate-y-0.5 hover:border-white hover:shadow-md"
+                >
+                  <span className="flex w-full items-center justify-between">
+                    <span className="flex size-12 items-center justify-center rounded-xl bg-white/75 shadow-sm ring-1 ring-white/80">
+                      <Package size={25} stroke="url(#catalogue-icon-gradient)" strokeWidth={1.8} aria-hidden="true" />
+                    </span>
+                    <ArrowRight size={17} className="text-slate-400 transition group-hover:translate-x-1 group-hover:text-[#0E6BA8]" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-slate-800">View all products</span>
+                    <span className="mt-1 block text-xs text-slate-500">{products.length} products across all categories</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+          ) : (
+            <>
           {/* FULL-WIDTH SCALABLE CATEGORY FILTER BAR */}
           <div className="mb-6 border-y border-slate-200 py-3.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -117,7 +273,11 @@ export function PublicCatalogue({
                   <button
                     key={item}
                     type="button"
-                    onClick={() => setCategory(item)}
+                    onClick={() => {
+                      setQuery('');
+                      setCategory(item);
+                      setShowAllProducts(item === 'All accessories');
+                    }}
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition-all ${
                       active
@@ -143,16 +303,17 @@ export function PublicCatalogue({
             <span>
               {filtered.length} {filtered.length === 1 ? 'accessory' : 'accessories'} in view
             </span>
-            {(category !== 'All accessories' || query) && (
+            {(category !== 'All accessories' || showAllProducts) && (
               <button
                 type="button"
                 onClick={() => {
                   setCategory('All accessories');
                   setQuery('');
+                  setShowAllProducts(false);
                 }}
                 className="font-semibold text-[#0E6BA8] hover:underline"
               >
-                Show all categories
+                Browse categories
               </button>
             )}
           </div>
@@ -210,12 +371,15 @@ export function PublicCatalogue({
                 onClick={() => {
                   setQuery('');
                   setCategory('All accessories');
+                  setShowAllProducts(false);
                 }}
                 className="mt-4 text-xs font-semibold text-[#0E6BA8] hover:underline"
               >
                 Reset filters
               </button>
             </div>
+          )}
+            </>
           )}
         </>
       )}

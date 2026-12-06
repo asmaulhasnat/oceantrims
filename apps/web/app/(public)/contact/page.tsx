@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { Mail, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
-import { ContactForm } from '../../components/contact-form';
-import { PublicHeader } from '../../components/public-header';
-import { getPublicSiteContent } from '../../lib/site-content';
+import { ContactForm } from '../../../components/contact-form';
+import { getPublicSiteContent } from '../../../lib/site-content';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,12 +11,10 @@ export default async function ContactPage({
   searchParams: Promise<{ topic?: string }>;
 }) {
   const [params, site] = await Promise.all([searchParams, getPublicSiteContent()]);
-  const { brand, contactPage } = site;
+  const { contactPage } = site;
 
   return (
-    <>
-      <PublicHeader brand={brand} />
-      <main className="border-b border-slate-200/80 bg-[#FAF9F7] py-12 text-slate-900 lg:py-16">
+      <main className="flex-1 border-b border-slate-200/80 bg-[#FAF9F7] py-12 text-slate-900 lg:py-16">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           <div className="mb-10 max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2.5">
@@ -26,7 +23,7 @@ export default async function ContactPage({
                 {contactPage.eyebrow}
               </span>
             </div>
-            <h1 className="font-[var(--font-display)] text-3xl font-semibold leading-[1.1] tracking-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]">
+            <h1 className="font-[var(--font-sans)] text-3xl font-semibold leading-[1.1] tracking-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]">
               {contactPage.titlePrefix}{' '}
               <span className="font-serif font-normal italic tracking-normal text-[#0E6BA8]">
                 {contactPage.titleHighlight}
@@ -92,7 +89,7 @@ export default async function ContactPage({
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">{contactPage.browseText}</p>
                 <Link
-                  href="/products"
+                  href="/productscategory"
                   className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0E6BA8] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A5587]"
                 >
                   {contactPage.browseCtaLabel} &rarr;
@@ -102,6 +99,5 @@ export default async function ContactPage({
           </div>
         </div>
       </main>
-    </>
   );
 }

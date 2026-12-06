@@ -10,7 +10,6 @@ export interface SiteContentData {
     titleLine2Prefix: string;
     titleHighlight: string;
     leadText: string;
-    subText: string;
     primaryCtaLabel: string;
     primaryCtaHref: string;
     secondaryCtaLabel: string;
@@ -65,7 +64,6 @@ export interface SiteContentData {
     browseCtaLabel: string;
   };
   footer: {
-    copyrightText: string;
     links: Array<{ label: string; href: string }>;
   };
 }
@@ -78,15 +76,13 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
   },
   hero: {
     eyebrow: 'About Ocean Trims • Export Garment Accessories',
-    titleLine1: 'Small details.',
-    titleLine2Prefix: 'Lasting',
-    titleHighlight: 'impressions.',
+    titleLine1: 'Your Trusted Partner for',
+    titleLine2Prefix: 'Garment',
+    titleHighlight: 'Accessories',
     leadText:
-      'Ocean Trims is a dedicated manufacturer and export partner for precision-crafted buttons, denim rivets, metal & Vislon zippers, and custom alloy hardware.',
-    subText:
-      'Trusted by global apparel brands and buying houses for consistent plating, nickel-free safety, and rapid custom sample development.',
+      'We source quality trims from China and deliver them right to your garment factory.',
     primaryCtaLabel: 'Explore catalog',
-    primaryCtaHref: '/products',
+    primaryCtaHref: '/productscategory',
     secondaryCtaLabel: 'Request sample kit',
     secondaryCtaHref: '/contact?topic=sample-kit',
     stats: [
@@ -102,28 +98,28 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
         category: 'Buttons',
         title: 'Brass Quality Button',
         image: '/images/products/metal-brass-quality-button.jpg',
-        href: '/products?category=Brass+Buttons+%26+Fasteners',
+        href: '/productscategory?category=Brass+Buttons+%26+Fasteners',
       },
       {
         id: 'card-rivets',
         category: 'Rivets',
         title: 'Cap & Denim Rivets',
         image: '/images/products/metal-captype-rivets.jpg',
-        href: '/products?category=Brass+Buttons+%26+Fasteners',
+        href: '/productscategory?category=Brass+Buttons+%26+Fasteners',
       },
       {
         id: 'card-hardware',
         category: 'Hardware',
         title: 'Alloy Four-Hole & Pullers',
         image: '/images/products/metal-four-hole-alloy-button.jpg',
-        href: '/products?category=Metal+Alloy+Hardware',
+        href: '/productscategory?category=Metal+Alloy+Hardware',
       },
       {
         id: 'card-zippers',
         category: 'Zippers',
         title: 'Brushed Brass & YG Zippers',
         image: '/images/products/metalzipper-06.jpg',
-        href: '/products?category=Metal+Zippers',
+        href: '/productscategory?category=Metal+Zippers',
       },
     ],
   },
@@ -141,7 +137,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
         title: 'Brass Buttons & Fasteners',
         description:
           'Tack jeans buttons, spring & prong snaps, cap rivets, and eyelets engineered for denim and outerwear.',
-        href: '/products?category=Brass+Buttons+%26+Fasteners',
+        href: '/productscategory?category=Brass+Buttons+%26+Fasteners',
         tags: ['Antique Brass', 'Eye-Hole', 'Nickel-Free'],
       },
       {
@@ -150,7 +146,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
         title: 'Metal & Vislon Zippers',
         description:
           'Smooth-glide #3 to #5 brass teeth, YG stone-wash zippers, and open-end Vislon closures with custom pullers.',
-        href: '/products?category=Metal+Zippers',
+        href: '/productscategory?category=Metal+Zippers',
         tags: ['Brushed Brass', 'Two-Way Open', 'Auto-Lock'],
       },
       {
@@ -159,7 +155,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
         title: 'Alloy Hardware & Badges',
         description:
           'Die-cast zinc alloy buckles, D-rings, cord stoppers, suspender clips, and custom embossed brand plates.',
-        href: '/products?category=Metal+Alloy+Hardware',
+        href: '/productscategory?category=Metal+Alloy+Hardware',
         tags: ['Zinc Alloy', 'Electroplated', 'Custom Mold'],
       },
     ],
@@ -191,9 +187,8 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     browseCtaLabel: 'Explore catalog',
   },
   footer: {
-    copyrightText: 'OCEAN TRIMS — Export-grade garment accessories.',
     links: [
-      { label: 'Collection', href: '/products' },
+      { label: 'Collection', href: '/productscategory' },
       { label: 'Contact Us', href: '/contact' },
       { label: 'Staff portal', href: '/login' },
     ],

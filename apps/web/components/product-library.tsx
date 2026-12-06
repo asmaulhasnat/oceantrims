@@ -443,7 +443,7 @@ export function ProductLibrary({
 
       <div className="mt-6 flex items-center justify-between text-[10px] text-muted">
         <span>Private drafts. Thoughtfully published.</span>
-        <Link href="/products" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-ink">
+        <Link href="/productscategory" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-ink">
           View live catalogue
           <ArrowUpRight size={13} />
         </Link>

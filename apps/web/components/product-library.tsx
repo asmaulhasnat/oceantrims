@@ -707,12 +707,13 @@ export function ProductLibrary({
               />
             </Field>
 
+            <Field label="Product slug" hint="Unique URL reference using lowercase letters, numbers and hyphens.">
+              <Input className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]" value={draft.slug} required maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => { setSlugEdited(true); setDraft({ ...draft, slug: event.target.value }); }} />
+            </Field>
+
             <details className="rounded-2xl border border-white/90 bg-white/45 p-4">
               <summary className="cursor-pointer text-xs font-semibold text-slate-700">More product details</summary>
               <div className="mt-4 space-y-4">
-                <Field label="Product slug" hint="Unique URL reference using lowercase letters, numbers and hyphens.">
-                  <Input className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]" value={draft.slug} required maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => { setSlugEdited(true); setDraft({ ...draft, slug: event.target.value }); }} />
-                </Field>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="Catalogue category">
                     <Input className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]" value={draft.category} maxLength={80} placeholder="e.g. Woven labels" onChange={(event) => setDraft({ ...draft, category: event.target.value })} />

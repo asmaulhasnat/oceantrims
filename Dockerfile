@@ -33,6 +33,9 @@ ENV NODE_ENV=production \
 
 # Keep the Prisma CLI and bootstrap tools available for production administration.
 COPY --from=build --chown=node:node /app /app
+# Uploads are written under the web app's public directory at runtime.
+RUN mkdir -p /app/apps/web/public/images/products /app/apps/web/public/images/site \
+    && chown node:node /app/apps/web/public/images /app/apps/web/public/images/products /app/apps/web/public/images/site
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \

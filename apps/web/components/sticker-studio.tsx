@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Check, Package, Printer, Search, ArrowLeft } from 'lucide-react';
 import type { Product } from '../lib/types';
+import { compactProductCode } from '../lib/product-code';
 import { getSheetLayout, labelSizes, paginateLabels } from '../lib/sticker-layout.mjs';
 import { Button, Field, Feedback, Input, SectionHeading, Select } from './ui';
 
@@ -67,7 +68,7 @@ export function StickerStudio({ products }: { products: Product[] }) {
                 <label className="min-w-0 flex-1 cursor-pointer select-none" onClick={() => toggle(product.id)}>
                   <span className="block text-[13px] font-medium leading-snug text-ink">{product.name}</span>
                   <span className="mt-1 inline-block rounded-sm bg-sage px-1.5 py-0.5 font-mono text-[11px] font-semibold text-brand-teal">
-                    {product.code}
+                    {compactProductCode(product.code)}
                   </span>
                 </label>
                 <div className="w-18 shrink-0">
@@ -101,22 +102,24 @@ export function StickerStudio({ products }: { products: Product[] }) {
         <div className="overflow-x-auto print:overflow-visible">
           {pages.map((page, pageIndex) => <div key={pageIndex} className="sticker-sheet mb-6 grid bg-white last:mb-0 print:mb-0" style={{ gridTemplateColumns: `repeat(${layout.columns}, ${size.width}mm)`, gap: `${layout.gap}mm`, width: `${layout.sheetWidth}mm` }}>
             {page.map((product, index) => {
-              const { main, detail } = splitStickerName(product.name);
+              const { main } = splitStickerName(product.name);
               return (
-              <article className="product-sticker flex flex-col justify-center overflow-hidden border border-dashed border-ink/40 bg-white text-center text-black print:border-solid print:border-black" key={`${product.id}-${index}`} style={{ width: `${size.width}mm`, height: `${size.height}mm`, padding: size.height === 15 ? '1mm 1.5mm' : '1.5mm 2mm' }}>
-                <p className="font-sans font-bold tracking-[.14em]" style={{ fontSize: '5.5pt', lineHeight: 1.15 }}>OCEAN TRIMS</p>
-                <p className="whitespace-nowrap font-mono font-bold" style={{ margin: size.height === 15 ? '0.4mm 0' : '0.7mm 0', fontSize: `${Math.min(size.width === 30 ? 7 : 9, (size.width - 4) * 2.8346 / (product.code.length * .62))}pt`, lineHeight: 1.2 }}>{product.code}</p>
-                {showName && (
-                  detail ? (
-                    <div className="font-sans" style={{ lineHeight: 1.15 }}>
-                      <p className="truncate" style={{ fontSize: size.height === 15 ? '5.5pt' : '6.5pt' }}>{main}</p>
-                      <p className="truncate whitespace-nowrap" style={{ fontSize: size.height === 15 ? '4.8pt' : '5.6pt' }}>{detail}</p>
-                    </div>
-                  ) : (
-                    <p className="line-clamp-2 font-sans" style={{ fontSize: size.height === 15 ? '5.5pt' : '6.5pt', lineHeight: 1.15 }}>{main}</p>
-                  )
-                )}
-                {showMaterial && product.material && <p className="mt-0.5 truncate font-sans" style={{ fontSize: '5pt', lineHeight: 1.1 }}>{product.material}</p>}
+              <article className="product-sticker flex flex-col justify-center overflow-hidden border border-black bg-white text-black print:border-black" key={`${product.id}-${index}`} style={{ width: `${size.width}mm`, height: `${size.height}mm`, padding: '1.2mm' }}>
+                <table className="w-full border-separate font-sans" style={{ fontSize: size.height === 15 ? '4.6pt' : '5.8pt', lineHeight: 1.1, borderSpacing: '0 0.5mm' }}>
+                  <tbody>
+                    {[
+                      ['Product', showName ? main : null],
+                      ['Code', compactProductCode(product.code)],
+                      ['Size', product.size || null],
+                      ['Weight', product.weight || null],
+                    ].filter(([, value]) => value).map(([label, value]) => (
+                      <tr key={label as string}>
+                        <td className="py-px pr-1 text-left">{label}</td>
+                        <td className="whitespace-nowrap py-px text-right font-bold">{value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </article>
               );
             })}

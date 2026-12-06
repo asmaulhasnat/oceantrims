@@ -5,8 +5,41 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Cable, Check, CircleDot, Copy, Layers, Mail, Package, Search, Tag, X } from 'lucide-react';
 import type { Product } from '../lib/types';
+import { compactProductCode } from '../lib/product-code';
 import { Button, Input } from './ui';
 import { Modal } from './modal';
+
+function ProductImageGallery({ product, detail = false }: { product: Product; detail?: boolean }) {
+  const images = product.imageUrls?.length ? product.imageUrls.slice(0, 5) : product.imageUrl ? [product.imageUrl] : [];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeImage = images[activeIndex] || images[0];
+
+  return (
+    <div className="w-full">
+      <div className={`flex items-center justify-center overflow-hidden rounded-xl bg-[#F7F6F3] ${detail ? 'h-64 p-5 sm:h-80' : 'aspect-[4/3] p-4'}`}>
+        {activeImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={publicPath(activeImage)} alt={`${product.name} image ${activeIndex + 1}`} loading={detail ? 'eager' : 'lazy'} className="h-full w-full object-contain mix-blend-multiply" referrerPolicy="no-referrer" />
+        ) : (
+          <div className="text-center text-slate-400">
+            <Package size={36} strokeWidth={0.8} className="mx-auto mb-3" />
+            <p className="text-[11px] uppercase tracking-widest">Image to follow</p>
+          </div>
+        )}
+      </div>
+      {images.length > 1 && (
+        <div className="mt-2 grid grid-cols-5 gap-2" aria-label="Product images">
+          {images.map((image, index) => (
+            <button key={`${image}-${index}`} type="button" aria-label={`Show product image ${index + 1}`} aria-pressed={activeIndex === index} onClick={(event) => { event.stopPropagation(); setActiveIndex(index); }} className={`aspect-square overflow-hidden rounded-lg bg-[#F7F6F3] p-1.5 transition ${activeIndex === index ? 'ring-2 ring-[#0E6BA8]' : 'ring-1 ring-slate-200 hover:ring-[#0E6BA8]/50'}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={publicPath(image)} alt="" loading="lazy" className="size-full object-contain mix-blend-multiply" referrerPolicy="no-referrer" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function PublicCatalogue({
   products,
@@ -188,7 +221,7 @@ export function PublicCatalogue({
                     <span className="block truncate text-sm font-medium text-slate-800">{product.name}</span>
                     <span className="mt-0.5 block truncate text-[11px] text-slate-500">{product.category || 'Accessories'}{product.material ? ` · ${product.material}` : ''}</span>
                   </span>
-                  <span className="shrink-0 font-mono text-[11px] font-semibold text-[#0E6BA8]">{product.code}</span>
+                  <span className="shrink-0 font-mono text-[11px] font-semibold text-[#0E6BA8]">{compactProductCode(product.code)}</span>
                 </button>
               )) : (
                 <p role="status" className="px-3 py-3 text-xs text-slate-500">No matching products in the catalogue.</p>
@@ -326,27 +359,11 @@ export function PublicCatalogue({
                   onClick={() => setSelected(product)}
                   className="group flex cursor-pointer flex-col rounded-2xl border border-black/5 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#0E6BA8]/35 hover:shadow-lg"
                 >
-                  <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-[#F7F6F3] p-4">
-                    {product.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={publicPath(product.imageUrl)}
-                        alt={product.name}
-                        loading="lazy"
-                        className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <div className="text-center text-slate-400">
-                        <Package size={36} strokeWidth={0.8} className="mx-auto mb-3" />
-                        <p className="text-[11px] uppercase tracking-widest">Image to follow</p>
-                      </div>
-                    )}
-                  </div>
+                  <ProductImageGallery product={product} />
                   <div className="flex flex-1 flex-col px-1 pt-4">
                     <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-stone-500">
                       <span className="truncate">{product.category || 'The collection'}</span>
-                      <span className="shrink-0 font-mono font-semibold text-[#0E6BA8]">{product.code}</span>
+                      <span className="shrink-0 font-mono font-semibold text-[#0E6BA8]">{compactProductCode(product.code)}</span>
                     </div>
                     <h2 className="font-[var(--font-display)] text-lg font-semibold tracking-tight text-slate-950">
                       {product.name}
@@ -387,26 +404,12 @@ export function PublicCatalogue({
       {selected && (
         <Modal title={selected.name} subtitle={selected.category || 'THE COLLECTION'} onClose={() => setSelected(null)}>
           <div className="space-y-6">
-            <div className="flex items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-[#F7F6F3] p-6">
-              {selected.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={publicPath(selected.imageUrl)}
-                  alt={selected.name}
-                  className="max-h-80 w-full object-contain mix-blend-multiply"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <div className="flex h-56 items-center justify-center text-slate-400">
-                  <Package size={40} strokeWidth={1} />
-                </div>
-              )}
-            </div>
+            <ProductImageGallery product={selected} detail />
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-4">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-widest text-stone-500">Product Code</p>
-                <p className="mt-1 font-mono text-sm font-semibold text-[#0E6BA8]">{selected.code}</p>
+                <p className="mt-1 font-mono text-sm font-semibold text-[#0E6BA8]">{compactProductCode(selected.code)}</p>
               </div>
               <button
                 type="button"
@@ -439,7 +442,7 @@ export function PublicCatalogue({
                 <Mail size={15} />
                 Request sample / inquiry
               </Link>
-              <Button type="button" onClick={() => setSelected(null)} className="border border-slate-300 bg-white !text-slate-800 hover:!bg-slate-50">
+              <Button type="button" variant="secondary" onClick={() => setSelected(null)}>
                 Close
               </Button>
             </div>

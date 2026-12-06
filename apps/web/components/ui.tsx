@@ -1,11 +1,18 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
+export { Select } from './select';
 
 export const inputClass = 'w-full rounded-sm border border-line bg-white px-3.5 py-3 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink disabled:bg-canvas';
-export const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-ink px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-charcoal disabled:opacity-50';
+export const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0E6BA8] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#0A5587] disabled:cursor-wait disabled:opacity-50';
 
-export function Button({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) { return <button className={`${buttonClass} ${className}`} {...props} />; }
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' };
+const buttonBaseClass = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition disabled:cursor-wait disabled:opacity-50';
+const buttonVariants = {
+  primary: 'bg-[#0E6BA8] text-white shadow-sm hover:-translate-y-0.5 hover:bg-[#0A5587]',
+  secondary: 'border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50',
+  danger: 'bg-rose-700 text-white shadow-sm hover:bg-rose-800',
+};
+export function Button({ className = '', variant = 'primary', ...props }: ButtonProps) { return <button className={`${buttonBaseClass} ${buttonVariants[variant]} ${className}`} {...props} />; }
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) { return <input {...props} className={`${inputClass} ${props.className || ''}`} />; }
-export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) { return <select {...props} className={`${inputClass} ${props.className || ''}`} />; }
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) { return <textarea {...props} className={`${inputClass} ${props.className || ''}`} />; }
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return <label className="grid gap-2 text-xs font-medium text-ink">{label}{children}{hint && <span className="text-[11px] font-normal leading-5 text-muted">{hint}</span>}</label>;

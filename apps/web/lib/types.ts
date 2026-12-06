@@ -21,6 +21,6 @@ export type User = {
 };
 export type ProductKind = string;
 export type AccessoryKind = { id: string; key: string; label: string; prefix: string; types: string[]; sortOrder: number };
-export type Product = { id: string; name: string; slug: string; description: string; category: string | null; material: string | null; imageUrl: string | null; kind: ProductKind; productType: string; code: string; isSample: boolean; published: boolean; createdAt: string; updatedAt: string };
+export type Product = { id: string; name: string; slug: string; description: string; category: string | null; material: string | null; size: string | null; weight: string | null; imageUrl: string | null; imageUrls: string[]; kind: ProductKind; productType: string; code: string; isSample: boolean; published: boolean; createdAt: string; updatedAt: string };
 export type Activity = { id: string; action: string; detail: string; createdAt: string; actor: { name: string } };
 export type Overview = { total: number; published: number; drafts: number; categories: number; team?: number; activity: Activity[] };

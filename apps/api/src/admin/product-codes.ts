@@ -15,6 +15,12 @@ export const PRODUCT_PREFIXES: Record<string, string> = {
   OTHER: 'OTHR',
 };
 
+export function formatProductCode(prefix: string, productType: string, sequence: number) {
+  const kindCode = prefix.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+  const typeCode = productType.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2);
+  return `${kindCode}${typeCode}${String(sequence).padStart(4, '0')}`;
+}
+
 export const DEFAULT_ACCESSORY_KINDS: Array<{
   key: string;
   label: string;
@@ -45,13 +51,15 @@ export async function ensureDefaultAccessoryKinds(prisma: PrismaClient) {
 
 export async function reserveProductCode(tx: Prisma.TransactionClient, kind: string, productType: string) {
   const kindRow = await tx.accessoryKind.findUnique({ where: { key: kind } });
-  const prefix = kindRow?.prefix || PRODUCT_PREFIXES[kind] || kind.replace(/[^A-Z0-9]/g, '').slice(0, 4) || 'OTHR';
-  const key = `${prefix}${productType}`;
+  const prefix = kindRow?.prefix || PRODUCT_PREFIXES[kind] || kind.replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'OTH';
+  const kindCode = prefix.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+  const typeCode = productType.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2);
+  const key = `${kindCode}${typeCode}`;
   // Atomic upsert serializes each series, including its very first allocation.
   const sequence = await tx.productCodeSequence.upsert({
     where: { key },
     create: { key, value: 1 },
     update: { value: { increment: 1 } },
   });
-  return `${key}${String(sequence.value).padStart(4, '0')}`;
+  return formatProductCode(prefix, productType, sequence.value);
 }

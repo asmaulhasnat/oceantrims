@@ -15,6 +15,18 @@ export default async function ContactPage({
 
   return (
       <main className="flex-1 border-b border-slate-200/80 bg-[#FAF9F7] py-12 text-slate-900 lg:py-16">
+        <svg aria-hidden="true" className="pointer-events-none absolute size-0 overflow-hidden">
+          <defs>
+            <linearGradient id="contact-icon-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ed2526" />
+              <stop offset="24%" stopColor="#ed7c19" />
+              <stop offset="48%" stopColor="#e5c928" />
+              <stop offset="68%" stopColor="#219448" />
+              <stop offset="84%" stopColor="#0e6ba8" />
+              <stop offset="100%" stopColor="#793daa" />
+            </linearGradient>
+          </defs>
+        </svg>
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           <div className="mb-10 max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2.5">
@@ -35,7 +47,7 @@ export default async function ContactPage({
 
           <div className="grid items-start gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <ContactForm defaultTopic={params.topic} />
+              <ContactForm defaultTopic={params.topic} inquiryTypes={contactPage.inquiryTypes} interestCategories={contactPage.interestCategories} />
             </div>
 
             <aside className="space-y-5 lg:col-span-4">
@@ -48,7 +60,7 @@ export default async function ContactPage({
                 </h2>
                 <div className="mt-4 space-y-3.5 text-sm text-slate-600">
                   <div className="flex items-start gap-3">
-                    <Mail size={16} className="mt-0.5 shrink-0 text-[#0E6BA8]" />
+                    <Mail size={16} stroke="url(#contact-icon-gradient)" className="mt-0.5 shrink-0" />
                     <div>
                       <p className="text-xs font-medium text-slate-500">Email</p>
                       <a
@@ -60,21 +72,21 @@ export default async function ContactPage({
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <Sparkles size={16} className="mt-0.5 shrink-0 text-[#0E6BA8]" />
+                    <Sparkles size={16} stroke="url(#contact-icon-gradient)" className="mt-0.5 shrink-0" />
                     <div>
                       <p className="text-xs font-medium text-slate-500">Sample Turnaround</p>
                       <p className="font-medium text-slate-900">{contactPage.turnaround}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#0E6BA8]" />
+                    <ShieldCheck size={16} stroke="url(#contact-icon-gradient)" className="mt-0.5 shrink-0" />
                     <div>
                       <p className="text-xs font-medium text-slate-500">Compliance</p>
                       <p className="font-medium text-slate-900">{contactPage.compliance}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <MapPin size={16} className="mt-0.5 shrink-0 text-[#0E6BA8]" />
+                    <MapPin size={16} stroke="url(#contact-icon-gradient)" className="mt-0.5 shrink-0" />
                     <div>
                       <p className="text-xs font-medium text-slate-500">Supply Coverage</p>
                       <p className="font-medium text-slate-900">{contactPage.coverage}</p>
@@ -83,14 +95,14 @@ export default async function ContactPage({
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-slate-950 p-6 text-white">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#38BDF8]">
+              <div className="rounded-2xl border border-white/80 bg-gradient-to-br from-[#DCEBFF] to-[#EEF5FF] p-6 text-slate-800 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0E6BA8]">
                   {contactPage.browseEyebrow}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">{contactPage.browseText}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{contactPage.browseText}</p>
                 <Link
                   href="/productscategory"
-                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0E6BA8] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A5587]"
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0E6BA8] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0A5587]"
                 >
                   {contactPage.browseCtaLabel} &rarr;
                 </Link>

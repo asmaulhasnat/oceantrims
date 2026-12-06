@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsArray, IsBoolean, IsEmail, IsEnum, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsEmail, IsEnum, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from 'class-validator';
 import { Role } from '@prisma/client';
 import { normalizeEmail } from '../auth/auth.dto';
 
@@ -17,7 +17,10 @@ export class ProductDto {
   @Transform(trim) @IsString() @MinLength(10) @MaxLength(5000) description!: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(80) category?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(120) material?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(40) size?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(40) weight?: string;
   @IsOptional() @IsString() @MaxLength(2048) @Matches(/^(https:\/\/[^\s]+|\/assets\/products\/[a-z0-9-]+\.svg|\/images\/(?:products|site)\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/, { message: 'imageUrl must be an HTTPS URL or a local product/site image path' }) imageUrl?: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(5) @IsString({ each: true }) @MaxLength(2048, { each: true }) @Matches(/^(https:\/\/[^\s]+|\/assets\/products\/[a-z0-9-]+\.svg|\/images\/(?:products|site)\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/, { each: true, message: 'Each image must be an HTTPS URL or a local product/site image path' }) imageUrls?: string[];
   @IsBoolean() published!: boolean;
 }
 

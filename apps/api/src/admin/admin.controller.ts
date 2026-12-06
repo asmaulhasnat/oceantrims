@@ -111,7 +111,8 @@ export class AdminController {
   @RequirePermissions('products.write')
   @Post('products')
   createProduct(@Body() body: ProductDto, @Req() req: AuthRequest) {
-    const { regenerateCode: _ignore, ...fields } = body;
+    const { regenerateCode: _ignore, imageUrls: submittedImages, imageUrl, ...fields } = body;
+    const imageUrls = (submittedImages ?? (imageUrl ? [imageUrl] : [])).slice(0, 5);
     return this.prisma.$transaction(async tx => {
       const code = await reserveProductCode(tx, fields.kind, fields.productType);
       const kindRow = await tx.accessoryKind.findUnique({ where: { key: fields.kind } });
@@ -121,7 +122,7 @@ export class AdminController {
           data: { types: [...kindRow.types, fields.productType] },
         });
       }
-      const product = await tx.product.create({ data: { ...fields, code, category: fields.category || null, material: fields.material || null } });
+      const product = await tx.product.create({ data: { ...fields, imageUrls, imageUrl: imageUrls[0] || null, code, category: fields.category || null, material: fields.material || null, size: fields.size || null, weight: fields.weight || null } });
       await tx.auditLog.create({ data: { actorId: req.user.id, action: 'PRODUCT_CREATED', targetId: product.id, detail: `Created ${product.name}` } });
       return product;
     });
@@ -130,9 +131,10 @@ export class AdminController {
   @RequirePermissions('products.write')
   @Put('products/:id')
   updateProduct(@Param('id', ParseUUIDPipe) id: string, @Body() body: ProductDto, @Req() req: AuthRequest) {
-    const { regenerateCode, ...fields } = body;
+    const { regenerateCode, imageUrls: submittedImages, imageUrl, ...fields } = body;
     return this.prisma.$transaction(async tx => {
       const current = await tx.product.findUniqueOrThrow({ where: { id } });
+      const imageUrls = (submittedImages ?? (imageUrl !== undefined ? (imageUrl ? [imageUrl] : []) : current.imageUrls.length ? current.imageUrls : current.imageUrl ? [current.imageUrl] : [])).slice(0, 5);
       const nextCode = regenerateCode && (current.kind !== fields.kind || current.productType !== fields.productType)
         ? await reserveProductCode(tx, fields.kind, fields.productType)
         : current.code;
@@ -145,7 +147,7 @@ export class AdminController {
       }
       const product = await tx.product.update({
         where: { id },
-        data: { ...fields, code: nextCode, category: fields.category || null, material: fields.material || null, imageUrl: fields.imageUrl || null },
+        data: { ...fields, imageUrls, code: nextCode, category: fields.category || null, material: fields.material || null, size: fields.size || null, weight: fields.weight || null, imageUrl: imageUrls[0] || null },
       });
       await tx.auditLog.create({ data: { actorId: req.user.id, action: 'PRODUCT_UPDATED', targetId: id, detail: `Updated ${product.name}${product.published ? ' · published' : ' · draft'}` } });
       return product;

@@ -4,8 +4,9 @@ import { publicPath } from '../lib/public-path';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Plus, Search, Pencil, ArrowUpRight, Package, Trash2, X, Printer, Upload, Layers } from 'lucide-react';
+import { Plus, Search, Pencil, ArrowUpRight, Package, Trash2, X, Printer, Upload, Layers, Eye } from 'lucide-react';
 import type { AccessoryKind, Product, ProductKind } from '../lib/types';
+import { compactProductCode, formatProductCode } from '../lib/product-code';
 import { productKinds as defaultProductKinds } from '../lib/product-kinds';
 import { api } from '../lib/client-api';
 import { Badge, Button, Field, Feedback, Input, SectionHeading, Select, Textarea } from './ui';
@@ -17,7 +18,9 @@ type Draft = {
   description: string;
   category: string;
   material: string;
-  imageUrl: string;
+  size: string;
+  weight: string;
+  imageUrls: string[];
   published: boolean;
   kind: ProductKind;
   productType: string;
@@ -41,7 +44,9 @@ const empty: Draft = {
   description: '',
   category: 'Buttons',
   material: '',
-  imageUrl: '',
+  size: '',
+  weight: '',
+  imageUrls: [],
   published: false,
   kind: 'BUTTON',
   productType: 'FOURHOLE',
@@ -86,6 +91,8 @@ export function ProductLibrary({
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
   const [editor, setEditor] = useState<Product | 'new' | null>(null);
+  const [previewing, setPreviewing] = useState<Product | null>(null);
+  const [previewImageIndex, setPreviewImageIndex] = useState(0);
   const [draft, setDraft] = useState<Draft>(empty);
   const [slugEdited, setSlugEdited] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -137,7 +144,9 @@ export function ProductLibrary({
             description: product.description,
             category: product.category || '',
             material: product.material || '',
-            imageUrl: product.imageUrl || '',
+            size: product.size || '',
+            weight: product.weight || '',
+            imageUrls: product.imageUrls?.length ? product.imageUrls.slice(0, 5) : product.imageUrl ? [product.imageUrl] : [],
             published: product.published,
             kind: product.kind,
             productType: product.productType,
@@ -154,10 +163,9 @@ export function ProductLibrary({
     setError('');
     try {
       const id = editor && editor !== 'new' ? editor.id : null;
-      const { imageUrl, ...rest } = draft;
       const product = await api<Product>(`admin/products${id ? `/${id}` : ''}`, {
         method: id ? 'PUT' : 'POST',
-        body: JSON.stringify({ ...rest, ...(imageUrl ? { imageUrl } : { imageUrl: undefined }) }),
+        body: JSON.stringify({ ...draft, imageUrl: draft.imageUrls[0] || undefined }),
       });
       setProducts((current) => [product, ...current.filter((item) => item.id !== product.id)]);
       if (product.productType) {
@@ -196,17 +204,24 @@ export function ProductLibrary({
     }
   }
 
-  async function uploadImage(file: File | undefined) {
-    if (!file) return;
+  async function uploadImages(files: FileList | null) {
+    if (!files?.length) return;
+    const remaining = 5 - draft.imageUrls.length;
+    if (files.length > remaining) {
+      setError(`You can add ${remaining} more image${remaining === 1 ? '' : 's'} (maximum 5).`);
+      return;
+    }
     setUploading(true);
     setError('');
     try {
-      const form = new FormData();
-      form.append('file', file);
-      const response = await fetch(publicPath('/api/upload'), { method: 'POST', body: form });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Image upload failed');
-      setDraft((current) => ({ ...current, imageUrl: data.imageUrl }));
+      for (const file of Array.from(files)) {
+        const form = new FormData();
+        form.append('file', file);
+        const response = await fetch(publicPath('/api/upload'), { method: 'POST', body: form });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Image upload failed');
+        setDraft((current) => ({ ...current, imageUrls: [...current.imageUrls, data.imageUrl].slice(0, 5) }));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Image upload failed');
     } finally {
@@ -364,7 +379,7 @@ export function ProductLibrary({
                       </div>
                       <div>
                         <p className="text-[13px] font-medium">{product.name}</p>
-                        <p className="mt-1 font-mono text-[10px] font-semibold text-ink">{product.code}</p>
+                        <p className="mt-1 font-mono text-[10px] font-semibold text-ink">{compactProductCode(product.code)}</p>
                         {product.isSample && (
                           <span className="mt-1 inline-block text-[9px] uppercase tracking-widest text-brand-purple">
                             Sample product
@@ -390,6 +405,17 @@ export function ProductLibrary({
                   </td>
                   <td>
                     <div className="flex justify-end gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPreviewImageIndex(0);
+                          setPreviewing(product);
+                        }}
+                        aria-label={`View ${product.name}`}
+                        className="p-3 text-muted transition-colors hover:bg-[#EAF4FB] hover:text-[#0E6BA8]"
+                      >
+                        <Eye size={15} />
+                      </button>
                       <Link
                         href={`/admin/stickers?product=${product.id}`}
                         aria-label={`Print sticker for ${product.name}`}
@@ -449,37 +475,103 @@ export function ProductLibrary({
         </Link>
       </div>
 
+      {previewing && (
+        <Modal
+          title={previewing.name}
+          subtitle="PRODUCT PREVIEW"
+          onClose={() => setPreviewing(null)}
+        >
+          <div className="space-y-5">
+            <div className="grid gap-5 md:grid-cols-[1.05fr_0.95fr]">
+              <div>
+                <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-[#F7F6F3] p-5">
+                  {(previewing.imageUrls?.length ? previewing.imageUrls : previewing.imageUrl ? [previewing.imageUrl] : []).length ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={publicPath((previewing.imageUrls?.length ? previewing.imageUrls : [previewing.imageUrl!])[previewImageIndex] || previewing.imageUrl!)}
+                      alt={`${previewing.name} preview ${previewImageIndex + 1}`}
+                      className="size-full object-contain"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="text-center text-slate-400">
+                      <Package size={42} strokeWidth={1} className="mx-auto mb-3" />
+                      <p className="text-[11px] uppercase tracking-widest">No product images</p>
+                    </div>
+                  )}
+                </div>
+                {(previewing.imageUrls?.length || 0) > 1 && (
+                  <div className="mt-2.5 grid grid-cols-5 gap-2">
+                    {previewing.imageUrls.slice(0, 5).map((image, imageIndex) => (
+                      <button
+                        key={`${image}-${imageIndex}`}
+                        type="button"
+                        aria-label={`Preview image ${imageIndex + 1}`}
+                        aria-pressed={previewImageIndex === imageIndex}
+                        onClick={() => setPreviewImageIndex(imageIndex)}
+                        className={`aspect-square overflow-hidden rounded-lg bg-[#F7F6F3] p-1.5 transition ${previewImageIndex === imageIndex ? 'ring-2 ring-[#0E6BA8]' : 'ring-1 ring-slate-200 hover:ring-[#0E6BA8]/50'}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={publicPath(image)} alt="" className="size-full object-contain" referrerPolicy="no-referrer" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-col">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge active={previewing.published}>{previewing.published ? 'Published' : 'Draft'}</Badge>
+                  {previewing.isSample && <span className="rounded-full bg-[#F2EAFE] px-2.5 py-1 text-[10px] font-medium text-[#793DAA]">Sample item</span>}
+                </div>
+                <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Product code</p>
+                <p className="mt-1 font-mono text-sm font-bold tracking-wide text-[#0E6BA8]">{compactProductCode(previewing.code)}</p>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {[
+                    ['Kind', kinds.find(kind => kind.key === previewing.kind)?.label || previewing.kind],
+                    ['Type', previewing.productType],
+                    ['Category', previewing.category || '—'],
+                    ['Material', previewing.material || '—'],
+                    ['Size', previewing.size || '—'],
+                    ['Weight', previewing.weight || '—'],
+                  ].map(([label, value]) => (
+                    <div key={label} className="rounded-xl border border-slate-200/80 bg-[#FAF9F7] p-3">
+                      <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+                      <p className="mt-1 break-words text-xs font-medium text-slate-800">{value}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 flex-1 rounded-xl border border-slate-200/80 bg-white p-3.5">
+                  <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Description</p>
+                  <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-slate-700">{previewing.description || 'No description has been added.'}</p>
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
+              <Button variant="secondary" type="button" onClick={() => setPreviewing(null)}>Cancel</Button>
+              <Button type="button" onClick={() => { const product = previewing; setPreviewing(null); edit(product); }}>
+                <Pencil size={14} /> Edit product
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {/* Product Add/Edit Modal */}
       {editor && (
         <Modal
-          title={editor === 'new' ? 'A new finishing touch.' : 'Refine the details.'}
-          subtitle={editor === 'new' ? 'ADD TO THE COLLECTION' : 'EDIT PRODUCT'}
+          title={editor === 'new' ? 'Add New Item' : 'Edit Product'}
+          subtitle={editor === 'new' ? 'PRODUCT COLLECTION' : 'UPDATE PRODUCT DETAILS'}
           onClose={() => setEditor(null)}
           busy={busy}
+          variant="product"
         >
-          <form onSubmit={save} className="space-y-5">
-            <Field label="Product name">
-              <Input
-                value={draft.name}
-                required
-                minLength={2}
-                maxLength={120}
-                autoFocus
-                onChange={(event) =>
-                  setDraft({
-                    ...draft,
-                    name: event.target.value,
-                    ...(!slugEdited ? { slug: slugify(event.target.value) } : {}),
-                  })
-                }
-                placeholder="e.g. Cotton woven label"
-              />
-            </Field>
-
-            <div className="grid items-start gap-5 sm:grid-cols-2">
+          <form onSubmit={save} className="space-y-4">
+            <div className="grid gap-4 rounded-2xl border border-white/90 bg-white/45 p-4 sm:grid-cols-2">
               <div>
-                <Field label="Accessory kind">
+                <Field label="Category">
                   <Select
+                    className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]"
                     value={draft.kind}
                     onChange={(event) => {
                       const item = kinds.find((k) => k.key === event.target.value);
@@ -491,11 +583,7 @@ export function ProductLibrary({
                       });
                     }}
                   >
-                    {kinds.map((item) => (
-                      <option key={item.key} value={item.key}>
-                        {item.label} / {item.prefix}
-                      </option>
-                    ))}
+                    {kinds.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
                   </Select>
                 </Field>
                 <button
@@ -505,114 +593,112 @@ export function ProductLibrary({
                     setKindDraft(emptyKind);
                     setKindsOpen(true);
                   }}
-                  className="mt-2 inline-block text-[11px] font-medium text-brand-teal hover:underline"
+                  className="mt-2 text-[10px] font-semibold text-[#6877CF] hover:underline"
                 >
-                  + Manage / add accessory kind
+                  + Manage accessory categories
                 </button>
               </div>
               <div>
-                <Field label="Product type" hint="Pick a type above or enter a 1–10 char code (auto-saved to this kind).">
+                <Field label="Product type" hint="Used to generate the product code.">
                   <Input
+                    className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]"
                     value={draft.productType}
                     placeholder={selectedKind?.types[0] || 'GENERAL'}
                     list="product-types"
                     required
                     pattern="[A-Z0-9]{1,10}"
                     maxLength={10}
-                    onChange={(event) =>
-                      setDraft({
-                        ...draft,
-                        productType: event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''),
-                      })
-                    }
+                    onChange={(event) => setDraft({ ...draft, productType: event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
                   />
                   <datalist id="product-types">
-                    {(selectedKind?.types || ['GENERAL']).map((type) => (
-                      <option key={type} value={type} />
-                    ))}
+                    {(selectedKind?.types || ['GENERAL']).map((type) => <option key={type} value={type} />)}
                   </datalist>
                 </Field>
-                {(selectedKind?.types?.length || 0) > 0 ? (
+                {(selectedKind?.types?.length || 0) > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {selectedKind.types.map((type) => (
                       <button
                         key={type}
                         type="button"
                         onClick={() => setDraft({ ...draft, productType: type })}
-                        className={`rounded-sm border px-2 py-0.5 font-mono text-[10px] transition-colors ${
-                          draft.productType === type
-                            ? 'border-ink bg-ink text-white'
-                            : 'border-line bg-white text-muted hover:border-ink hover:text-ink'
-                        }`}
+                        className={`rounded-full border px-2.5 py-1 font-mono text-[9px] transition-colors ${draft.productType === type ? 'border-[#8794EA] bg-[#E5E9FF] text-[#3F4E9B]' : 'border-white bg-white/80 text-muted hover:border-[#AAB4EF]'}`}
                       >
                         {type}
                       </button>
                     ))}
                   </div>
-                ) : null}
+                )}
               </div>
             </div>
 
-            <div className="border-l-2 border-brand-teal bg-white px-4 py-3">
-              <p className="mb-1 text-[9px] tracking-widest text-muted">PRODUCT CODE</p>
-              <output className="font-mono text-sm font-semibold text-ink">
-                {editor !== 'new' && !draft.regenerateCode
-                  ? editor.code
-                  : `${selectedKind.prefix}${draft.productType || 'TYPE'}0001`}
+            <Field label={`Product pictures · ${draft.imageUrls.length}/5`} hint="Add up to five photos. The first image is used as the product card cover.">
+              <div className="space-y-3">
+                {draft.imageUrls.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                    {draft.imageUrls.map((image, index) => (
+                      <div key={`${image}-${index}`} className="group relative aspect-square overflow-hidden rounded-xl border border-white bg-white/80 shadow-sm">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={publicPath(image)} alt={`Product image ${index + 1}`} className="size-full object-contain p-1.5" />
+                        {index === 0 && <span className="absolute bottom-1 left-1 rounded-full bg-slate-900/75 px-2 py-0.5 text-[8px] font-semibold text-white">Cover</span>}
+                        <button type="button" aria-label={`Remove image ${index + 1}`} onClick={() => setDraft(current => ({ ...current, imageUrls: current.imageUrls.filter((_, imageIndex) => imageIndex !== index) }))} className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-white/95 text-slate-600 opacity-0 shadow-sm transition group-hover:opacity-100 focus:opacity-100">
+                          <X size={12} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {draft.imageUrls.length < 5 && (
+                  <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#AAB6E7] bg-white/55 px-3 text-xs font-semibold text-[#6877CF] transition hover:bg-white">
+                    <Upload size={15} />
+                    {uploading ? 'Uploading…' : `Add photos (${5 - draft.imageUrls.length} remaining)`}
+                    <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/svg+xml" className="hidden" disabled={uploading || busy} onChange={(event) => { void uploadImages(event.target.files); event.currentTarget.value = ''; }} />
+                  </label>
+                )}
+              </div>
+            </Field>
+
+            <Field label="Product name">
+              <Input
+                className="rounded-xl border-white/90 bg-white/90 px-4 py-3.5 shadow-sm focus:border-[#8E9DF2]"
+                value={draft.name}
+                required
+                minLength={2}
+                maxLength={120}
+                autoFocus
+                onChange={(event) => setDraft({ ...draft, name: event.target.value, ...(!slugEdited ? { slug: slugify(event.target.value) } : {}) })}
+                placeholder="e.g. Cotton woven label"
+              />
+            </Field>
+
+            <div className="rounded-xl border border-[#DFE5FF] bg-[#E6EBFF] px-4 py-3">
+              <p className="mb-1 text-[10px] font-medium text-[#737FA8]">Product code (automatic)</p>
+              <output className="font-mono text-sm font-bold tracking-wide text-[#394775]">
+                {editor !== 'new' && !draft.regenerateCode ? compactProductCode(editor.code) : formatProductCode(selectedKind.prefix, draft.productType || 'TYPE', 1)}
               </output>
               {editor === 'new' ? (
-                <p className="mt-2 text-[10px] leading-5 text-muted">
-                  Format preview. The next available serial number is assigned automatically when saved.
-                </p>
+                <p className="mt-1 text-[9px] leading-4 text-[#737FA8]">The next available number is assigned when saved.</p>
               ) : (
-                <label className="mt-2 flex items-center gap-2 text-[11px] text-muted">
-                  <input
-                    type="checkbox"
-                    checked={draft.regenerateCode}
-                    onChange={(e) => setDraft({ ...draft, regenerateCode: e.target.checked })}
-                    className="size-3.5 accent-ink"
-                  />
-                  Regenerate product code if kind/type changed
+                <label className="mt-2 flex items-center gap-2 text-[10px] text-[#64709B]">
+                  <input type="checkbox" checked={draft.regenerateCode} onChange={(event) => setDraft({ ...draft, regenerateCode: event.target.checked })} className="size-3.5 accent-[#6877CF]" />
+                  Regenerate code if kind or type changes
                 </label>
               )}
             </div>
 
-            <Field label="Product slug" hint="A unique reference using lowercase letters, numbers and hyphens.">
-              <Input
-                value={draft.slug}
-                required
-                maxLength={120}
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                onChange={(event) => {
-                  setSlugEdited(true);
-                  setDraft({ ...draft, slug: event.target.value });
-                }}
-              />
-            </Field>
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Category">
-                <Input
-                  value={draft.category}
-                  maxLength={80}
-                  placeholder="e.g. Woven labels"
-                  onChange={(event) => setDraft({ ...draft, category: event.target.value })}
-                />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Size">
+                <Input className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]" value={draft.size} maxLength={40} placeholder="e.g. 34" onChange={(event) => setDraft({ ...draft, size: event.target.value })} />
               </Field>
-              <Field label="Material">
-                <Input
-                  value={draft.material}
-                  maxLength={120}
-                  placeholder="e.g. Cotton"
-                  onChange={(event) => setDraft({ ...draft, material: event.target.value })}
-                />
+              <Field label="Weight">
+                <Input className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]" value={draft.weight} maxLength={40} placeholder="e.g. 5GM/PCS" onChange={(event) => setDraft({ ...draft, weight: event.target.value })} />
               </Field>
             </div>
 
             <Field label="Description">
               <Textarea
+                className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]"
                 value={draft.description}
-                rows={4}
+                rows={3}
                 required
                 minLength={10}
                 maxLength={5000}
@@ -621,84 +707,43 @@ export function ProductLibrary({
               />
             </Field>
 
-            <Field
-              label="Product image"
-              hint="Upload a local photo (JPG/PNG/WebP, max 5 MB) or enter an HTTPS / local /images/products/ path."
-            >
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <Input
-                    value={draft.imageUrl}
-                    maxLength={2048}
-                    placeholder="/images/products/example.jpg or https://…"
-                    onChange={(event) => setDraft({ ...draft, imageUrl: event.target.value })}
-                    className="flex-1"
-                  />
-                  <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-line bg-white px-4 py-2 text-xs font-medium text-ink hover:border-ink">
-                    <Upload size={14} />
-                    {uploading ? 'Uploading…' : 'Upload photo'}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,image/svg+xml"
-                      className="hidden"
-                      disabled={uploading || busy}
-                      onChange={(event) => uploadImage(event.target.files?.[0])}
-                    />
-                  </label>
+            <details className="rounded-2xl border border-white/90 bg-white/45 p-4">
+              <summary className="cursor-pointer text-xs font-semibold text-slate-700">More product details</summary>
+              <div className="mt-4 space-y-4">
+                <Field label="Product slug" hint="Unique URL reference using lowercase letters, numbers and hyphens.">
+                  <Input className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]" value={draft.slug} required maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => { setSlugEdited(true); setDraft({ ...draft, slug: event.target.value }); }} />
+                </Field>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Catalogue category">
+                    <Input className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]" value={draft.category} maxLength={80} placeholder="e.g. Woven labels" onChange={(event) => setDraft({ ...draft, category: event.target.value })} />
+                  </Field>
+                  <Field label="Material">
+                    <Input className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]" value={draft.material} maxLength={120} placeholder="e.g. Cotton" onChange={(event) => setDraft({ ...draft, material: event.target.value })} />
+                  </Field>
                 </div>
-                {draft.imageUrl && (
-                  <div className="flex items-center justify-between gap-3 border border-line bg-white p-2">
-                    <div className="flex min-w-0 items-center gap-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={publicPath(draft.imageUrl)} alt="Product preview" className="size-14 rounded-sm bg-sage object-cover" />
-                      <span className="truncate text-[11px] text-muted">{draft.imageUrl}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setDraft({ ...draft, imageUrl: '' })}
-                      className="px-2 py-1 text-xs text-red-700 hover:underline"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                )}
               </div>
-            </Field>
+            </details>
 
-            <label className="flex items-center gap-3 text-xs text-muted">
-              <input
-                type="checkbox"
-                className="size-4 accent-ink"
-                checked={draft.isSample}
-                onChange={(event) => setDraft({ ...draft, isSample: event.target.checked })}
-              />
-              Mark as a sample / demonstration product
-            </label>
-
-            <label className="flex items-start gap-3 border border-line bg-white p-4">
-              <input
-                type="checkbox"
-                className="mt-1 size-4 accent-ink"
-                checked={draft.published}
-                onChange={(event) => setDraft({ ...draft, published: event.target.checked })}
-              />
-              <span className="text-xs font-medium">
-                Publish to the website
-                <span className="mt-1 block text-[11px] font-normal leading-5 text-muted">
-                  Leave unchecked to keep this product as a private draft.
-                </span>
-              </span>
-            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="flex items-center gap-2.5 rounded-xl border border-white/90 bg-white/55 p-3 text-[10px] text-slate-600">
+                <input type="checkbox" className="size-4 accent-[#6877CF]" checked={draft.isSample} onChange={(event) => setDraft({ ...draft, isSample: event.target.checked })} />
+                Sample / demonstration item
+              </label>
+              <label className="flex items-start gap-2.5 rounded-xl border border-white/90 bg-white/55 p-3">
+                <input type="checkbox" className="mt-0.5 size-4 accent-[#6877CF]" checked={draft.published} onChange={(event) => setDraft({ ...draft, published: event.target.checked })} />
+                <span className="text-[10px] font-medium text-slate-700">Publish to website<span className="mt-0.5 block text-[9px] font-normal text-slate-500">Unchecked items stay private.</span></span>
+              </label>
+            </div>
 
             <Feedback message={error} error />
 
-            <div className="flex justify-end gap-3 border-t border-line pt-5">
-              <button disabled={busy} type="button" onClick={() => setEditor(null)} className="px-4 text-xs text-muted">
+            <div className="flex justify-end gap-2 border-t border-white/90 pt-4">
+              <button disabled={busy} type="button" onClick={() => setEditor(null)} className="rounded-full bg-white px-5 py-2.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-50">
                 Cancel
               </button>
-              <Button type="submit" disabled={busy}>
-                {busy ? 'Saving…' : 'Save product'}
-              </Button>
+              <button disabled={busy} type="submit" className="rounded-full bg-gradient-to-r from-[#7886F0] to-[#D77FC7] px-6 py-2.5 text-xs font-semibold text-white shadow-md shadow-[#8C83DE]/20 transition hover:-translate-y-0.5 disabled:opacity-50">
+                {busy ? 'Saving…' : 'Save'}
+              </button>
             </div>
           </form>
         </Modal>
@@ -941,10 +986,10 @@ export function ProductLibrary({
           </p>
           <Feedback message={error} error />
           <div className="mt-6 flex justify-end gap-4">
-            <button disabled={busy} onClick={() => setDeleting(null)} className="text-xs text-muted">
+            <button disabled={busy} onClick={() => setDeleting(null)} className="rounded-full bg-white px-5 py-2.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-50">
               Keep product
             </button>
-            <Button disabled={busy} onClick={remove} className="bg-red-800 hover:bg-red-900">
+            <Button variant="danger" disabled={busy} onClick={remove}>
               {busy ? 'Deleting…' : 'Delete product'}
             </Button>
           </div>

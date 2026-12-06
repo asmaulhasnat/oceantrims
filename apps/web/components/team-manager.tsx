@@ -534,7 +534,7 @@ export function TeamManager({
             </Field>
             <Feedback message={error} error />
             <div className="flex justify-end gap-4 border-t border-line pt-5">
-              <button disabled={busy} type="button" onClick={() => setAdding(false)} className="text-xs text-muted">
+              <button disabled={busy} type="button" onClick={() => setAdding(false)} className="rounded-full bg-white px-5 py-2.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-50">
                 Cancel
               </button>
               <Button type="submit" disabled={busy}>
@@ -575,7 +575,7 @@ export function TeamManager({
             <p className="text-xs leading-6 text-muted">Saving account changes signs this person out of all existing sessions.</p>
             <Feedback message={error} error />
             <div className="flex justify-end gap-4 border-t border-line pt-5">
-              <button type="button" disabled={busy} onClick={() => setEditing(null)} className="text-xs text-muted">
+              <button type="button" disabled={busy} onClick={() => setEditing(null)} className="rounded-full bg-white px-5 py-2.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-50">
                 Cancel
               </button>
               <Button type="submit" disabled={busy}>
@@ -723,10 +723,10 @@ export function TeamManager({
             </p>
             <Feedback message={error} error />
             <div className="flex justify-end gap-4 border-t border-line pt-5">
-              <button type="button" disabled={busy} onClick={() => setDeletingRole(null)} className="text-xs text-muted">
+              <button type="button" disabled={busy} onClick={() => setDeletingRole(null)} className="rounded-full bg-white px-5 py-2.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-50">
                 Cancel
               </button>
-              <Button type="button" disabled={busy} onClick={confirmDeleteRole} className="bg-red-800 hover:bg-red-900">
+              <Button type="button" variant="danger" disabled={busy} onClick={confirmDeleteRole}>
                 {busy ? 'Deleting…' : 'Delete role'}
               </Button>
             </div>
@@ -746,7 +746,7 @@ export function TeamManager({
               <button type="button" disabled={busy} onClick={() => setDeleting(null)} className="text-xs text-muted">
                 Cancel
               </button>
-              <Button type="button" disabled={busy} onClick={remove}>
+              <Button type="button" variant="danger" disabled={busy} onClick={remove}>
                 {busy ? 'Deleting…' : 'Delete account'}
               </Button>
             </div>

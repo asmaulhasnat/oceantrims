@@ -14,7 +14,7 @@ export class ProductsController {
         where: { published: true },
         orderBy: [{ kind: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
         take: 100,
-        select: { id: true, slug: true, name: true, description: true, category: true, material: true, imageUrl: true, kind: true, productType: true, code: true, isSample: true },
+        select: { id: true, slug: true, name: true, description: true, category: true, material: true, size: true, weight: true, imageUrl: true, imageUrls: true, kind: true, productType: true, code: true, isSample: true },
       });
     } catch (error) {
       this.logger.error('Product query failed', error instanceof Error ? error.stack : undefined);

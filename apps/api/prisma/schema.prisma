@@ -13,7 +13,10 @@ model Product {
   description String
   category    String?
   material    String?
+  size        String?
+  weight      String?
   imageUrl    String?
+    imageUrls   String[] @default([])
   kind        String   @default("OTHER")
   productType String   @default("GENERAL")
   code        String   @unique

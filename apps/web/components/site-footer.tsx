@@ -20,7 +20,7 @@ export function SiteFooter({ links, className = '' }: SiteFooterProps) {
         </p>
         <nav aria-label="Footer navigation" className="ml-auto flex items-center justify-end gap-6 text-right">
           {links.map((link, index) => (
-            <Link key={`${link.href}-${index}`} href={link.href} className="hover:text-slate-900">
+            <Link key={`${link.href}-${index}`} href={link.href} className="transition-colors hover:text-[#0E6BA8]">
               {link.label}
             </Link>
           ))}

@@ -10,7 +10,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FAF9F7]">
-      <PublicHeader brand={site.brand} />
+      <PublicHeader brand={site.brand} links={site.header.links} />
       <div className="flex flex-1 flex-col">{children}</div>
       <SiteFooter links={site.footer.links} />
     </div>

@@ -93,7 +93,7 @@ test('admin product CRUD validates input, keeps drafts private, and records acti
   const body = { name: 'Test woven label', slug: 'test-woven-label', description: 'A cotton label for integration testing.', category: 'Labels', material: 'Cotton', published: false, kind: 'LABEL', productType: 'WOVEN' };
   const draft = await request('admin/products', { method: 'POST', cookie: adminCookie, body });
   assert.equal(draft.status, 201); assert.equal((await request('products')).body.length, 0);
-  assert.equal(draft.body.code, 'LABL+WOVEN+0001');
+  assert.equal(draft.body.code, 'LABWO0001');
   assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body })).status, 409);
   assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'INVALID SLUG' } })).status, 400);
   assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'another', injected: true } })).status, 400);
@@ -108,16 +108,16 @@ test('product codes are unique under concurrency, type-specific, immutable, and 
   const body = { name: 'Test button', slug: 'code-test', description: 'A product for testing code allocation.', kind: 'BUTTON', productType: 'FOURHOLE', published: false };
   const results = await Promise.all(Array.from({ length: 8 }, (_, i) => request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: `code-test-${i}` } })));
   for (const result of results) assert.equal(result.status, 201, JSON.stringify(result.body));
-  assert.deepEqual(results.map(result => result.body.code).sort(), Array.from({ length: 8 }, (_, i) => `BUTTFOURHOLE${String(i + 1).padStart(4, '0')}`));
+  assert.deepEqual(results.map(result => result.body.code).sort(), Array.from({ length: 8 }, (_, i) => `BUTFH${String(i + 1).padStart(4, '0')}`));
   assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'code-test-0' } })).status, 409);
   const first = results[0].body;
   assert.equal((await request(`admin/products/${first.id}`, { method: 'PUT', cookie: adminCookie, body: { ...body, slug: first.slug, productType: 'SHANK' } })).status, 400);
   assert.equal((await request(`admin/products/${first.id}`, { method: 'PUT', cookie: adminCookie, body: { ...body, slug: first.slug, name: 'Renamed test button' } })).body.code, first.code);
-  assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'fake-code', code: 'BUTTFOURHOLE0001' } })).status, 400);
+  assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'fake-code', code: 'BUTFH0001' } })).status, 400);
   await request(`admin/products/${first.id}`, { method: 'DELETE', cookie: adminCookie });
-  assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'code-test-next' } })).body.code, 'BUTTFOURHOLE0009');
-  assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'code-test-shank', productType: 'shank' } })).body.code, 'BUTTSHANK0001');
-  assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'code-test-zip', kind: 'ZIPPER', productType: 'METAL' } })).body.code, 'ZIPMETAL0001');
+  assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'code-test-next' } })).body.code, 'BUTFH0009');
+  assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'code-test-shank', productType: 'shank' } })).body.code, 'BUTSH0001');
+  assert.equal((await request('admin/products', { method: 'POST', cookie: adminCookie, body: { ...body, slug: 'code-test-zip', kind: 'ZIPPER', productType: 'METAL' } })).body.code, 'ZIPME0001');
 });
 
 test('sample seeding is repeatable, clearly marked and preserves existing catalogue edits', async () => {
@@ -128,7 +128,7 @@ test('sample seeding is repeatable, clearly marked and preserves existing catalo
   });
   await runSeed();
   const sample = await prisma.product.findUnique({ where: { slug: 'sample-navy-four-hole-button' } });
-  assert.ok(sample.isSample); assert.match(sample.code, /^BUTTFOURHOLE\d{4,}$/);
+  assert.ok(sample.isSample); assert.match(sample.code, /^BUTFH\d{4,}$/);
   await prisma.product.update({ where: { id: sample.id }, data: { name: 'Owner edited sample name' } });
   const before = await prisma.product.count();
   await runSeed();

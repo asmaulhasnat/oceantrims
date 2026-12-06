@@ -213,7 +213,7 @@ export function InquiryManager({ initialInquiries }: { initialInquiries: Inquiry
             </Field>
             {error ? <Feedback message={error} error /> : null}
             <div className="flex justify-end gap-3 border-t border-line pt-4">
-              <button type="button" onClick={() => setActive(null)} className="px-4 text-xs text-muted">Close</button>
+              <button type="button" onClick={() => setActive(null)} className="rounded-full bg-white px-5 py-2.5 text-xs font-medium text-slate-600 shadow-sm transition hover:bg-slate-50">Close</button>
               <Button type="button" onClick={saveUpdate} disabled={busy}>{busy ? 'Saving…' : 'Save status'}</Button>
             </div>
           </div>

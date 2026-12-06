@@ -4,6 +4,15 @@ export interface SiteContentData {
     tagline: string;
     logoUrl: string;
   };
+  header: { links: Array<{ id: string; label: string; href: string }> };
+  homePage: { cards: Array<{ id: string; title: string; description: string; href: string; icon: string }> };
+  aboutPage: {
+    eyebrow: string; title: string; subtitle: string; storyEyebrow: string; storyTitle: string; storyDescription: string;
+    details: Array<{ id: string; label: string; value: string }>;
+    processEyebrow: string; processTitle: string; processDescription: string;
+    steps: Array<{ id: string; title: string; description: string; icon: string }>;
+    ctaTitle: string; ctaDescription: string; ctaLabel: string; ctaHref: string;
+  };
   hero: {
     eyebrow: string;
     titleLine1: string;
@@ -62,6 +71,8 @@ export interface SiteContentData {
     browseEyebrow: string;
     browseText: string;
     browseCtaLabel: string;
+    inquiryTypes: string[];
+    interestCategories: string[];
   };
   footer: {
     links: Array<{ label: string; href: string }>;
@@ -73,6 +84,46 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     name: 'OCEAN TRIMS',
     tagline: 'APPAREL & TEXTILE ACCESSORIES',
     logoUrl: '',
+  },
+  header: {
+    links: [
+      { id: 'nav-home', label: 'Home', href: '/' },
+      { id: 'nav-collection', label: 'Collection', href: '/productscategory' },
+      { id: 'nav-contact', label: 'Contact', href: '/contact' },
+    ],
+  },
+  homePage: {
+    cards: [
+      { id: 'home-about', title: 'About Us', description: 'Who we are and how we work', href: '/about', icon: 'about' },
+      { id: 'home-collection', title: 'Product Catalogue', description: 'Browse our full range', href: '/productscategory', icon: 'catalogue' },
+    ],
+  },
+  aboutPage: {
+    eyebrow: 'Ocean Trims · Garment Accessories',
+    title: 'About Ocean Trims',
+    subtitle: 'Sourcing from China. Delivering the details your garment production needs.',
+    storyEyebrow: 'Who we are',
+    storyTitle: 'The right details, with a dependable path to your factory.',
+    storyDescription: 'Ocean Trims supplies garment accessories for apparel manufacturers and sourcing teams. We help you find buttons, zippers, snaps, rivets and finishing details that fit your product and production needs, then coordinate sourcing and delivery from China to your factory.',
+    details: [
+      { id: 'about-focus', label: 'Product focus', value: 'Garment accessories' },
+      { id: 'about-sourcing', label: 'Sourcing', value: 'China to your factory' },
+      { id: 'about-range', label: 'Core range', value: 'Buttons, zippers & trims' },
+      { id: 'about-support', label: 'Support', value: 'Samples and order guidance' },
+    ],
+    processEyebrow: 'A clear process',
+    processTitle: 'How we work',
+    processDescription: 'From the first product discussion through order preparation and delivery.',
+    steps: [
+      { id: 'process-source', title: 'Source', description: 'Find the right buttons, zippers and trims for your product.', icon: 'search' },
+      { id: 'process-review', title: 'Review', description: 'Review materials, finishes and samples before production.', icon: 'check' },
+      { id: 'process-prepare', title: 'Prepare', description: 'Confirm specifications and prepare your order for shipment.', icon: 'package' },
+      { id: 'process-deliver', title: 'Deliver', description: 'Coordinate delivery from our China sourcing network to your factory.', icon: 'truck' },
+    ],
+    ctaTitle: 'Need a quote or product guidance?',
+    ctaDescription: 'Tell us what your production needs and our team can help with the next step.',
+    ctaLabel: 'Contact our team',
+    ctaHref: '/contact',
   },
   hero: {
     eyebrow: 'About Ocean Trims • Export Garment Accessories',
@@ -177,7 +228,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
       'Connect with the Ocean Trims sourcing and engineering desk for custom sample cards, logo embossing molds, or export bulk pricing.',
     deskEyebrow: 'Direct Desk',
     deskTitle: 'Ocean Trims Merchandising',
-    email: 'hrd@oceantrims.com',
+    email: 'nayeim@ocean-trims.com',
     turnaround: '7–10 business days',
     compliance: 'OEKO-TEX® & Nickel-Free',
     coverage: 'Global Apparel Exporters',
@@ -185,6 +236,8 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     browseText:
       'View all 37+ trim styles with product codes before requesting your physical sample card.',
     browseCtaLabel: 'Explore catalog',
+    inquiryTypes: ['Custom Sample Kit Request', 'Custom Mold & Logo Embossing', 'Bulk Order / Quote', 'General Inquiry'],
+    interestCategories: ['Brass Buttons & Fasteners', 'Metal & Vislon Zippers', 'Alloy Hardware & Badges', 'Custom Plating & Embossing'],
   },
   footer: {
     links: [

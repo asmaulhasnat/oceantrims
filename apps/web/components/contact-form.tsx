@@ -6,15 +6,15 @@ import { useState } from 'react';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { Button, Feedback, Field, Input, Select, Textarea } from './ui';
 
-const CATEGORIES = [
-  'Brass Buttons & Fasteners',
-  'Metal & Vislon Zippers',
-  'Alloy Hardware & Badges',
-  'Custom Plating & Embossing',
-];
+const DEFAULT_TOPICS = ['Custom Sample Kit Request', 'Custom Mold & Logo Embossing', 'Bulk Order / Quote', 'General Inquiry'];
+const DEFAULT_CATEGORIES = ['Brass Buttons & Fasteners', 'Metal & Vislon Zippers', 'Alloy Hardware & Badges', 'Custom Plating & Embossing'];
 
-export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: string }) {
-  const initialTopic =
+export function ContactForm({
+  defaultTopic = 'sample-kit',
+  inquiryTypes = DEFAULT_TOPICS,
+  interestCategories = DEFAULT_CATEGORIES,
+}: { defaultTopic?: string; inquiryTypes?: string[]; interestCategories?: string[] }) {
+  const requestedTopic =
     defaultTopic === 'sample-kit'
       ? 'Custom Sample Kit Request'
       : defaultTopic === 'custom-mold'
@@ -25,10 +25,8 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [topic, setTopic] = useState(initialTopic);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([
-    'Brass Buttons & Fasteners',
-  ]);
+  const [topic, setTopic] = useState(() => inquiryTypes.includes(requestedTopic) ? requestedTopic : inquiryTypes[0] || 'General Inquiry');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() => interestCategories[0] ? [interestCategories[0]] : []);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -74,7 +72,7 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
   if (submittedRef) {
     return (
       <div className="rounded-2xl border border-stone-200/80 bg-[#FAF9F7] p-8 text-center shadow-sm">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#e9efde] text-[#496131]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EAF4FB] text-[#0E6BA8]">
           <CheckCircle2 size={24} />
         </div>
         <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-widest text-[#0E6BA8]">
@@ -92,7 +90,7 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
             setSubmittedRef('');
             setMessage('');
           }}
-          className="mt-6 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-800 hover:border-slate-400"
+          className="mt-6 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-[#0E6BA8] hover:text-[#0E6BA8]"
         >
           Send another request
         </button>
@@ -138,17 +136,14 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
 
       <Field label="Inquiry Type">
         <Select value={topic} onChange={(e) => setTopic(e.target.value)}>
-          <option value="Custom Sample Kit Request">Custom Sample Kit Request</option>
-          <option value="Custom Mold & Logo Embossing">Custom Mold &amp; Logo Embossing</option>
-          <option value="Bulk Order / Quote">Bulk Order / Pricing Quote</option>
-          <option value="General Inquiry">General Inquiry</option>
+          {inquiryTypes.filter(Boolean).map((inquiryType) => <option key={inquiryType} value={inquiryType}>{inquiryType}</option>)}
         </Select>
       </Field>
 
       <div className="space-y-2">
         <p className="text-xs font-medium text-ink">Trim Categories of Interest</p>
         <div className="grid gap-2 sm:grid-cols-2">
-          {CATEGORIES.map((cat) => {
+          {interestCategories.filter(Boolean).map((cat) => {
             const active = selectedCategories.includes(cat);
             return (
               <label
@@ -191,7 +186,7 @@ export function ContactForm({ defaultTopic = 'sample-kit' }: { defaultTopic?: st
         <p className="text-[11px] text-slate-500">
           Typical custom sample turnaround: <strong className="text-slate-800">7–10 business days</strong>
         </p>
-        <Button type="submit" disabled={busy} className="rounded-lg bg-slate-950 px-6 py-3 text-sm hover:bg-slate-800">
+        <Button type="submit" disabled={busy} className="text-sm">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
           {busy ? 'Sending request…' : 'Submit request'}
         </Button>

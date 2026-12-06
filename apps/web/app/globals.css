@@ -28,3 +28,32 @@
   ::selection { @apply bg-accent/30; }
   :focus-visible { outline: 2px solid #0e6ba8; }
 }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1685a8 #eaf2f4;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #eaf2f4;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f05238 0%, #ed9b24 25%, #1d9b62 52%, #0785bd 76%, #7545bd 100%);
+  border: 2px solid #eaf2f4;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #dc3f2a 0%, #d88314 25%, #16824e 52%, #0872a4 76%, #6336a5 100%);
+}
+
+*::-webkit-scrollbar-corner {
+  background: #eaf2f4;
+}

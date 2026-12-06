@@ -566,7 +566,7 @@ export function ProductLibrary({
           busy={busy}
           variant="product"
         >
-          <form onSubmit={save} className="space-y-4">
+          <form onSubmit={save} noValidate className="space-y-4">
             <div className="grid gap-4 rounded-2xl border border-white/90 bg-white/45 p-4 sm:grid-cols-2">
               <div>
                 <Field label="Category">

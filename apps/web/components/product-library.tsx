@@ -38,6 +38,9 @@ type KindDraft = {
   sortOrder: number;
 };
 
+type ProductField = 'kind' | 'productType' | 'name' | 'description' | 'slug';
+type ProductFieldErrors = Partial<Record<ProductField, string>>;
+
 const empty: Draft = {
   name: '',
   slug: '',
@@ -94,6 +97,7 @@ export function ProductLibrary({
   const [previewing, setPreviewing] = useState<Product | null>(null);
   const [previewImageIndex, setPreviewImageIndex] = useState(0);
   const [draft, setDraft] = useState<Draft>(empty);
+  const [fieldErrors, setFieldErrors] = useState<ProductFieldErrors>({});
   const [slugEdited, setSlugEdited] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -109,6 +113,9 @@ export function ProductLibrary({
   useEffect(() => {
     if (params.get('new') === '1') {
       setDraft(empty);
+      setSlugEdited(false);
+      setFieldErrors({});
+      setError('');
       setEditor('new');
       router.replace('/admin/products', { scroll: false });
     }
@@ -128,6 +135,7 @@ export function ProductLibrary({
 
   function edit(product: Product | 'new') {
     setError('');
+    setFieldErrors({});
     setSlugEdited(product !== 'new');
     const firstKind = kinds[0];
     setDraft(
@@ -157,8 +165,48 @@ export function ProductLibrary({
     setEditor(product);
   }
 
+  function validateProductDraft(): ProductFieldErrors {
+    const errors: ProductFieldErrors = {};
+    if (!kinds.some((item) => item.key === draft.kind)) errors.kind = 'Choose a product category.';
+    if (!/^[A-Z0-9]{1,10}$/.test(draft.productType.trim())) errors.productType = 'Enter a product type using 1–10 letters or numbers.';
+    if (draft.name.trim().length < 2) errors.name = 'Product name must be at least 2 characters.';
+    if (draft.description.trim().length < 10) errors.description = 'Description must be at least 10 characters.';
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(draft.slug.trim())) errors.slug = 'Use lowercase letters and numbers, separated by single hyphens.';
+    return errors;
+  }
+
+  function clearFieldError(field: ProductField) {
+    setError('');
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const validationErrors = validateProductDraft();
+    setFieldErrors(validationErrors);
+    const firstInvalidField = (['kind', 'productType', 'name', 'description', 'slug'] as const)
+      .find((field) => validationErrors[field]);
+    if (firstInvalidField) {
+      setError('Complete the required fields below to save this product.');
+      requestAnimationFrame(() => {
+        const fieldIds: Record<ProductField, string> = {
+          kind: 'product-kind',
+          productType: 'product-type-input',
+          name: 'product-name-input',
+          description: 'product-description-input',
+          slug: 'product-slug-input',
+        };
+        const target = document.getElementById(fieldIds[firstInvalidField]);
+        target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target?.focus({ preventScroll: true });
+      });
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -569,12 +617,17 @@ export function ProductLibrary({
           <form onSubmit={save} noValidate className="space-y-4">
             <div className="grid gap-4 rounded-2xl border border-white/90 bg-white/45 p-4 sm:grid-cols-2">
               <div>
-                <Field label="Category">
+                <Field label="Category *">
                   <Select
+                    id="product-kind"
+                    required
+                    aria-invalid={Boolean(fieldErrors.kind)}
+                    aria-describedby={fieldErrors.kind ? 'product-kind-error' : undefined}
                     className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]"
                     value={draft.kind}
                     onChange={(event) => {
                       const item = kinds.find((k) => k.key === event.target.value);
+                      clearFieldError('kind');
                       setDraft({
                         ...draft,
                         kind: event.target.value,
@@ -586,6 +639,7 @@ export function ProductLibrary({
                     {kinds.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
                   </Select>
                 </Field>
+                {fieldErrors.kind && <p id="product-kind-error" className="mt-1 text-[11px] text-rose-700" role="alert">{fieldErrors.kind}</p>}
                 <button
                   type="button"
                   onClick={() => {
@@ -599,8 +653,11 @@ export function ProductLibrary({
                 </button>
               </div>
               <div>
-                <Field label="Product type" hint="Used to generate the product code.">
+                <Field label="Product type *" hint="Used to generate the product code.">
                   <Input
+                    id="product-type-input"
+                    aria-invalid={Boolean(fieldErrors.productType)}
+                    aria-describedby={fieldErrors.productType ? 'product-type-error' : undefined}
                     className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]"
                     value={draft.productType}
                     placeholder={selectedKind?.types[0] || 'GENERAL'}
@@ -608,12 +665,13 @@ export function ProductLibrary({
                     required
                     pattern="[A-Z0-9]{1,10}"
                     maxLength={10}
-                    onChange={(event) => setDraft({ ...draft, productType: event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
+                    onChange={(event) => { clearFieldError('productType'); setDraft({ ...draft, productType: event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }); }}
                   />
                   <datalist id="product-types">
                     {(selectedKind?.types || ['GENERAL']).map((type) => <option key={type} value={type} />)}
                   </datalist>
                 </Field>
+                {fieldErrors.productType && <p id="product-type-error" className="mt-1 text-[11px] text-rose-700" role="alert">{fieldErrors.productType}</p>}
                 {(selectedKind?.types?.length || 0) > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {selectedKind.types.map((type) => (
@@ -657,18 +715,24 @@ export function ProductLibrary({
               </div>
             </Field>
 
-            <Field label="Product name">
-              <Input
-                className="rounded-xl border-white/90 bg-white/90 px-4 py-3.5 shadow-sm focus:border-[#8E9DF2]"
-                value={draft.name}
-                required
-                minLength={2}
-                maxLength={120}
-                autoFocus
-                onChange={(event) => setDraft({ ...draft, name: event.target.value, ...(!slugEdited ? { slug: slugify(event.target.value) } : {}) })}
-                placeholder="e.g. Cotton woven label"
-              />
-            </Field>
+            <div>
+              <Field label="Product name *">
+                <Input
+                  id="product-name-input"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'product-name-error' : undefined}
+                  className="rounded-xl border-white/90 bg-white/90 px-4 py-3.5 shadow-sm focus:border-[#8E9DF2]"
+                  value={draft.name}
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  autoFocus
+                  onChange={(event) => { clearFieldError('name'); if (!slugEdited) clearFieldError('slug'); setDraft({ ...draft, name: event.target.value, ...(!slugEdited ? { slug: slugify(event.target.value) } : {}) }); }}
+                  placeholder="e.g. Cotton woven label"
+                />
+              </Field>
+              {fieldErrors.name && <p id="product-name-error" className="mt-1 text-[11px] text-rose-700" role="alert">{fieldErrors.name}</p>}
+            </div>
 
             <div className="rounded-xl border border-[#DFE5FF] bg-[#E6EBFF] px-4 py-3">
               <p className="mb-1 text-[10px] font-medium text-[#737FA8]">Product code (automatic)</p>
@@ -694,22 +758,41 @@ export function ProductLibrary({
               </Field>
             </div>
 
-            <Field label="Description">
-              <Textarea
-                className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]"
-                value={draft.description}
-                rows={3}
-                required
-                minLength={10}
-                maxLength={5000}
-                placeholder="Describe the details, finish and intended use…"
-                onChange={(event) => setDraft({ ...draft, description: event.target.value })}
-              />
-            </Field>
+            <div>
+              <Field label="Description *">
+                <Textarea
+                  id="product-description-input"
+                  aria-invalid={Boolean(fieldErrors.description)}
+                  aria-describedby={fieldErrors.description ? 'product-description-error' : undefined}
+                  className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]"
+                  value={draft.description}
+                  rows={3}
+                  required
+                  minLength={10}
+                  maxLength={5000}
+                  placeholder="Describe the details, finish and intended use…"
+                  onChange={(event) => { clearFieldError('description'); setDraft({ ...draft, description: event.target.value }); }}
+                />
+              </Field>
+              {fieldErrors.description && <p id="product-description-error" className="mt-1 text-[11px] text-rose-700" role="alert">{fieldErrors.description}</p>}
+            </div>
 
-            <Field label="Product slug" hint="Unique URL reference using lowercase letters, numbers and hyphens.">
-              <Input className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]" value={draft.slug} required maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => { setSlugEdited(true); setDraft({ ...draft, slug: event.target.value }); }} />
-            </Field>
+            <div>
+              <Field label="Product slug *" hint="Unique URL reference using lowercase letters, numbers and hyphens.">
+                <Input
+                  id="product-slug-input"
+                  aria-invalid={Boolean(fieldErrors.slug)}
+                  aria-describedby={fieldErrors.slug ? 'product-slug-error' : undefined}
+                  className="rounded-xl border-white/90 bg-white/90 px-3.5 py-3 shadow-sm focus:border-[#8E9DF2]"
+                  value={draft.slug}
+                  required
+                  maxLength={120}
+                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                  onChange={(event) => { clearFieldError('slug'); setSlugEdited(true); setDraft({ ...draft, slug: event.target.value }); }}
+                />
+              </Field>
+              {fieldErrors.slug && <p id="product-slug-error" className="mt-1 text-[11px] text-rose-700" role="alert">{fieldErrors.slug}</p>}
+            </div>
 
             <details className="rounded-2xl border border-white/90 bg-white/45 p-4">
               <summary className="cursor-pointer text-xs font-semibold text-slate-700">More product details</summary>

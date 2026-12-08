@@ -1,0 +1,14 @@
+[Unit]
+Description=Ocean Trims
+After=network.target
+
+[Service]
+User=oceantrims
+WorkingDirectory=/home/oceantrims/web/oceantrims.com/current
+EnvironmentFile=/home/oceantrims/web/oceantrims.com/shared/.env
+ExecStart=/usr/bin/node scripts/start-production.mjs
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

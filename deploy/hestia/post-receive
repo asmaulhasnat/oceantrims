@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+
+base=/home/oceantrims/web/oceantrims.com
+
+deploy=0
+while read -r oldrev newrev ref; do
+    if [[ "$ref" == refs/heads/main && "$newrev" =~ [^0] ]]; then
+        deploy=1
+    fi
+done
+[[ "$deploy" == 1 ]] || exit 0
+
+exec 9>"$base/shared/deploy.lock"
+flock 9
+
+revision=$(git --git-dir="$base/repo.git" rev-parse refs/heads/main)
+release=$(mktemp -d "$base/releases/$(date +%Y%m%d%H%M%S).XXXXXX")
+git --git-dir="$base/repo.git" archive "$revision" | tar -xf - -C "$release"
+
+cd "$release"
+set -a
+source "$base/shared/.env"
+set +a
+
+npm ci --include=dev
+npm run db:generate
+npm run build -w @ocean-trims/api
+npm run build -w @ocean-trims/web -- --webpack
+
+cp -an apps/web/public/images/. "$base/shared/images/"
+mv apps/web/public/images "$release/bundled-images"
+ln -s "$base/shared/images" apps/web/public/images
+
+ln -sfn "$release" "$base/current"
+sudo -n /usr/bin/systemctl restart oceantrims.service
